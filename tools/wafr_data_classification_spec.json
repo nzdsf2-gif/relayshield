@@ -1,0 +1,312 @@
+{
+ "account": "239677749008",
+ "region": "us-east-1",
+ "tag_key": "DataClass",
+ "_note": "PROPOSED mapping, written 2026-11-29 by Claude from table names and the code that uses them; owner_reviewed stays false until the owner has read the tool's --report output and corrected this file. First matching rule wins, so exact names are listed before wildcards. A resource that matches no rule is reported UNCLASSIFIED and is never tagged: the owner adds a rule. Entries marked proposed are the least certain. The classes are the five in the adopted Information Security Policy section 4; a new class needs a policy change first.",
+ "owner_reviewed": false,
+ "classes": {
+  "customer-personal-data": "Phone numbers and email addresses of monitored subscribers, and personal data held in intel tables (field-encrypted, never logged in the clear)",
+  "customer-proxy-metadata": "Tool-call audit, telemetry and tenant metadata from the MCP Proxy Firewall and API (arguments hashed, never raw)",
+  "secrets-and-keys": "Signing keys, API keys, tokens, license keys (held per the secrets section of the policy)",
+  "public-or-internal": "Threat-intelligence corpus, caches of public-source lookups, internal business data"
+ },
+ "not_held": [
+  "payment-data"
+ ],
+ "rules": [
+  {
+   "match": "relayshield_users",
+   "class": "customer-personal-data",
+   "kind": "any"
+  },
+  {
+   "match": "relayshield_monitored_emails",
+   "class": "customer-personal-data",
+   "kind": "any"
+  },
+  {
+   "match": "relayshield_monitored_wallets",
+   "class": "customer-personal-data",
+   "kind": "any"
+  },
+  {
+   "match": "relayshield_push_tokens",
+   "class": "customer-personal-data",
+   "kind": "any"
+  },
+  {
+   "match": "relayshield_breach_alerts",
+   "class": "customer-personal-data",
+   "kind": "any"
+  },
+  {
+   "match": "relayshield_verdict_watches",
+   "class": "customer-personal-data",
+   "kind": "any"
+  },
+  {
+   "match": "relayshield_identity_graph",
+   "class": "customer-personal-data",
+   "kind": "any",
+   "proposed": true
+  },
+  {
+   "match": "relayshield_stolen_sessions",
+   "class": "customer-personal-data",
+   "kind": "any",
+   "proposed": true
+  },
+  {
+   "match": "relayshield_stolen_cards",
+   "class": "customer-personal-data",
+   "kind": "any",
+   "proposed": true
+  },
+  {
+   "match": "relayshield_breach_cache",
+   "class": "customer-personal-data",
+   "kind": "any",
+   "proposed": true
+  },
+  {
+   "match": "relayshield_phone_reputation_cache",
+   "class": "customer-personal-data",
+   "kind": "any",
+   "proposed": true
+  },
+  {
+   "match": "relayshield_passports",
+   "class": "customer-personal-data",
+   "kind": "any",
+   "proposed": true
+  },
+  {
+   "match": "relayshield_shared_reports",
+   "class": "customer-personal-data",
+   "kind": "any",
+   "proposed": true
+  },
+  {
+   "match": "relayshield_operator_identities",
+   "class": "customer-personal-data",
+   "kind": "any",
+   "proposed": true
+  },
+  {
+   "match": "relayshield_wallet_activity_log",
+   "class": "customer-personal-data",
+   "kind": "any",
+   "proposed": true
+  },
+  {
+   "match": "relayshield_api_keys",
+   "class": "secrets-and-keys",
+   "kind": "any"
+  },
+  {
+   "match": "relayshield_bot_tokens",
+   "class": "secrets-and-keys",
+   "kind": "any"
+  },
+  {
+   "match": "relayshield_licenses",
+   "class": "secrets-and-keys",
+   "kind": "any"
+  },
+  {
+   "match": "relayshield_license_revocations",
+   "class": "secrets-and-keys",
+   "kind": "any"
+  },
+  {
+   "match": "relayshield_verifier_nonces",
+   "class": "secrets-and-keys",
+   "kind": "any"
+  },
+  {
+   "match": "relayshield_intent_bindings",
+   "class": "secrets-and-keys",
+   "kind": "any"
+  },
+  {
+   "match": "relayshield_mcp_proxy_telemetry",
+   "class": "customer-proxy-metadata",
+   "kind": "any",
+   "proposed": true
+  },
+  {
+   "match": "relayshield_hosted_proxies",
+   "class": "customer-proxy-metadata",
+   "kind": "any",
+   "proposed": true
+  },
+  {
+   "match": "relayshield_siem_destinations",
+   "class": "customer-proxy-metadata",
+   "kind": "any",
+   "proposed": true
+  },
+  {
+   "match": "relayshield_payer_tenant_map",
+   "class": "customer-proxy-metadata",
+   "kind": "any",
+   "proposed": true
+  },
+  {
+   "match": "relayshield_payg_settlements",
+   "class": "customer-proxy-metadata",
+   "kind": "any",
+   "proposed": true
+  },
+  {
+   "match": "relayshield_demo_key_usage",
+   "class": "customer-proxy-metadata",
+   "kind": "any",
+   "proposed": true
+  },
+  {
+   "match": "relayshield_verifier_telemetry",
+   "class": "customer-proxy-metadata",
+   "kind": "any",
+   "proposed": true
+  },
+  {
+   "match": "relayshield_telemetry",
+   "class": "customer-proxy-metadata",
+   "kind": "any",
+   "proposed": true
+  },
+  {
+   "match": "relayshield_pinned_payees",
+   "class": "customer-proxy-metadata",
+   "kind": "any",
+   "proposed": true
+  },
+  {
+   "match": "relayshield_asset_watchlist",
+   "class": "customer-proxy-metadata",
+   "kind": "any",
+   "proposed": true
+  },
+  {
+   "match": "relayshield_actor_watchlist",
+   "class": "customer-proxy-metadata",
+   "kind": "any",
+   "proposed": true
+  },
+  {
+   "match": "relayshield_watchlist",
+   "class": "customer-proxy-metadata",
+   "kind": "any",
+   "proposed": true
+  },
+  {
+   "match": "relayshield_discord_installs",
+   "class": "customer-proxy-metadata",
+   "kind": "any",
+   "proposed": true
+  },
+  {
+   "match": "relayshield_rsscan_installs",
+   "class": "customer-proxy-metadata",
+   "kind": "any",
+   "proposed": true
+  },
+  {
+   "match": "relayshield_crypto_alert_suppress",
+   "class": "customer-proxy-metadata",
+   "kind": "any",
+   "proposed": true
+  },
+  {
+   "match": "relayshield_intel_*",
+   "class": "public-or-internal",
+   "kind": "any"
+  },
+  {
+   "match": "relayshield_mitre_*",
+   "class": "public-or-internal",
+   "kind": "any"
+  },
+  {
+   "match": "relayshield_mcp_taxonomy",
+   "class": "public-or-internal",
+   "kind": "any"
+  },
+  {
+   "match": "relayshield_malpedia_families",
+   "class": "public-or-internal",
+   "kind": "any"
+  },
+  {
+   "match": "relayshield_kit_*",
+   "class": "public-or-internal",
+   "kind": "any"
+  },
+  {
+   "match": "relayshield_known_addresses",
+   "class": "public-or-internal",
+   "kind": "any"
+  },
+  {
+   "match": "relayshield_address_first_seen",
+   "class": "public-or-internal",
+   "kind": "any"
+  },
+  {
+   "match": "relayshield_ransomware_victims",
+   "class": "public-or-internal",
+   "kind": "any"
+  },
+  {
+   "match": "relayshield_exploit_chatter",
+   "class": "public-or-internal",
+   "kind": "any"
+  },
+  {
+   "match": "relayshield_depeg_alerts",
+   "class": "public-or-internal",
+   "kind": "any"
+  },
+  {
+   "match": "relayshield_gas_state",
+   "class": "public-or-internal",
+   "kind": "any"
+  },
+  {
+   "match": "relayshield_marketplace_listings",
+   "class": "public-or-internal",
+   "kind": "any"
+  },
+  {
+   "match": "relayshield_tg_apps",
+   "class": "public-or-internal",
+   "kind": "any"
+  },
+  {
+   "match": "relayshield_monitor_drafts",
+   "class": "public-or-internal",
+   "kind": "any"
+  },
+  {
+   "match": "relayshield_monitor_seen",
+   "class": "public-or-internal",
+   "kind": "any"
+  },
+  {
+   "match": "relayshield_send_markers",
+   "class": "public-or-internal",
+   "kind": "any"
+  },
+  {
+   "match": "relayshield_*_cache",
+   "class": "public-or-internal",
+   "kind": "any"
+  },
+  {
+   "match": "relayshield_foo",
+   "class": "public-or-internal",
+   "kind": "any"
+  }
+ ]
+}

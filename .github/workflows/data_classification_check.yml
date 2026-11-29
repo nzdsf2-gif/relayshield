@@ -1,0 +1,44 @@
+name: Data Classification Check
+
+# WHY THIS EXISTS
+# ---------------
+# Well-Architected SEC 7, "Automate identification and classification". Every DynamoDB table, S3 bucket and SQS
+# queue carries a DataClass tag, mapped from the five classes in the Information Security Policy (section 4) by
+# tools/wafr_data_classification_spec.json. This job reads every store weekly and goes RED if any store has no class
+# (a new table nobody classified), a tag the spec does not allow, or a tag that disagrees with the spec.
+#
+# It is DETECTION by name and by tag, run automatically. It does not read the CONTENTS of a store (that is Amazon
+# Macie, a paid service, deliberately not used) and it changes nothing: tagging runs on the Mac, dry run first
+# (AWS_PROFILE=relayshield python3 tools/wafr_data_classification.py). Say that in the WAFR Note.
+#
+# If the role cannot read, the run is also red (blocked), because a check that cannot see must never report clean.
+# The read grant is tools/apply_data_classification_read_policy.sh. Do NOT merge this workflow to main before the
+# first dry run and the --apply have been done on the Mac, or the first scheduled run is red by design.
+
+on:
+  schedule:
+    - cron: '41 14 * * 1'   # Mondays, 14:41 UTC
+  workflow_dispatch:
+
+jobs:
+  check:
+    name: Check data classification
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::239677749008:role/relayshield-github-deploy
+          aws-region: us-east-1
+
+      - name: Install boto3
+        run: pip install boto3
+
+      - name: Check
+        run: python3 tools/wafr_data_classification.py --check

@@ -3,7 +3,7 @@
 
     AWS_PROFILE=relayshield python3 tools/wafr_compute.py                         # read-only, all steps
     AWS_PROFILE=relayshield python3 tools/wafr_compute.py --step ec2              # one step
-    AWS_PROFILE=relayshield python3 tools/wafr_compute.py --apply --instance i-0abc...   # fix ONE instance (IMDSv2)
+    AWS_PROFILE=relayshield python3 tools/wafr_compute.py --apply --step ec2 --instance i-0abc...   # fix ONE instance (IMDSv2)
     AWS_PROFILE=relayshield python3 tools/wafr_compute.py --apply --step patching        # scan-only patch association
     AWS_PROFILE=relayshield python3 tools/wafr_compute.py --check                 # read-only, exit 1 on ANY gap
 
@@ -17,7 +17,11 @@ Steps:
             SSH); no attached security group opens SSH (22) to the world; an instance profile is attached; the instance
             carries the Project tag. APPLY sets IMDSv2 on the instances named with --instance, ONE AT A TIME and never
             fleet-wide, because software that still uses IMDSv1 stops getting credentials and a tenant proxy is a paying
-            customer. Everything else is reported, never changed.
+            customer. HEALTH GATE: before changing an instance the tool fetches that tenant's health URL
+            (spec health_url_template, built from the tenant_id tag) and REFUSES unless it answers 200, then fetches it
+            again after the change and prints the result. An instance with no tenant_id tag is refused too, because its
+            health cannot be checked. --no-health-gate bypasses the gate for an instance you know is not serving.
+            Everything else is reported, never changed.
   patching  Systems Manager patch state per managed instance (missing and failed counts), and whether a State Manager
             association of AWS-RunPatchBaseline exists. APPLY creates ONE scan-only association (Operation=Scan, daily,
             all instances tagged Project=relayshield). It never installs a patch: installing can reboot a customer's
@@ -39,6 +43,8 @@ import argparse
 import datetime
 import json
 import sys
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 SPEC = Path(__file__).resolve().parent / "wafr_compute_spec.json"
@@ -151,17 +157,45 @@ def plan_ec2(c, spec, now):
                 detail += "  [" + "; ".join(notes) + "]"
             only_fixable = len(gaps) == 1 and fix
             state = "ok" if not gaps else ("todo" if only_fixable else "conflict")
-            rows.append((label, state, detail, {"id": iid} if fix else None))
+            rows.append((label, state, detail, {"id": iid, "tenant": tag(inst, "tenant_id")} if fix else None))
     if not reservations:
         rows.append(("instances", "ok", "no EC2 instances in the region", None))
     return rows
 
 
-def apply_ec2(c, rows, spec, only):
+def health_url(spec, tenant):
+    """The tenant's health URL: the provisioner turns underscores into hyphens for DNS."""
+    return spec["health_url_template"].format(subdomain=tenant.replace("_", "-"))
+
+
+def fetch_status(url):
+    """HTTP status of a GET, 0 when nothing answers. Never raises."""
+    try:
+        with urllib.request.urlopen(url, timeout=10) as r:
+            return r.status
+    except urllib.error.HTTPError as e:
+        return e.code
+    except Exception:
+        return 0
+
+
+def apply_ec2(c, rows, spec, only, health=fetch_status, gate=False):
     for name, _state, _d, act in rows:
-        if act and act["id"] in only:
-            c["ec2"].modify_instance_metadata_options(InstanceId=act["id"], HttpTokens="required", HttpEndpoint="enabled")
-            yield f"{name}: IMDSv2 required"
+        if not (act and act["id"] in only):
+            continue
+        url = None
+        if gate:
+            if not act.get("tenant"):
+                yield f"REFUSED {name}: no tenant_id tag, so its health cannot be checked first; not changed (--no-health-gate overrides)"
+                continue
+            url = health_url(spec, act["tenant"])
+            before = health(url)
+            if before != 200:
+                yield f"REFUSED {name}: {url} answered {before} before the change, not 200; not changed. Find out why first (--no-health-gate overrides)"
+                continue
+        c["ec2"].modify_instance_metadata_options(InstanceId=act["id"], HttpTokens="required", HttpEndpoint="enabled")
+        after = f"; health after: {health(url)}" if url else ""
+        yield f"{name}: IMDSv2 required{after}"
 
 
 # -------------------------------------------------------------------- patching
@@ -252,7 +286,7 @@ APPLY = {"ec2": apply_ec2, "patching": apply_patching}
 
 
 # ------------------------------------------------------------------------- main
-def run(clients, account_of, spec, apply, steps, check=False, only=(), now=None, out=print):
+def run(clients, account_of, spec, apply, steps, check=False, only=(), now=None, out=print, health=fetch_status, gate=True):
     got = account_of()
     if got != spec["account"]:
         out(f"Refusing to run: credentials resolve to account {got}, not {spec['account']}. Use AWS_PROFILE=relayshield.")
@@ -266,11 +300,12 @@ def run(clients, account_of, spec, apply, steps, check=False, only=(), now=None,
             return 2
         steps = tuple(s for s in steps if s != "ec2")
     now = now or datetime.datetime.now(datetime.timezone.utc)
-    attention = todo_any = False
+    attention = todo_any = refused = False
     for step in steps:
         out(f"\n== {step}")
         rows = PLAN[step](clients, spec, now)
-        done = list(APPLY[step](clients, rows, spec, set(only))) if apply and step in APPLY else []
+        extra = {"health": health, "gate": gate} if step == "ec2" else {}
+        done = list(APPLY[step](clients, rows, spec, set(only), **extra)) if apply and step in APPLY else []
         for name, state, detail, _a in rows:
             if state != "ok":
                 out(f"  {state.upper():<9} {name}  {detail}".rstrip())
@@ -280,11 +315,12 @@ def run(clients, account_of, spec, apply, steps, check=False, only=(), now=None,
         attention |= bool(bad)
         todo_any |= bool(todo)
         for d in done:
-            out(f"  CHANGED   {d}")
+            out(f"  {d}" if d.startswith("REFUSED") else f"  CHANGED   {d}")
+            refused |= d.startswith("REFUSED")
         out(f"  {step}: {ok} fine, {todo} to change, {len(bad)} need attention.")
     if not apply:
         out("\nDry run only." if not check else "\nCheck only.")
-    return 1 if attention or (check and todo_any) else 0
+    return 1 if attention or refused or (check and todo_any) else 0
 
 
 def main(argv=None):
@@ -293,6 +329,7 @@ def main(argv=None):
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--step", choices=STEPS + ("all",), default="all")
     ap.add_argument("--instance", action="append", default=[], help="instance id to apply IMDSv2 to (repeatable)")
+    ap.add_argument("--no-health-gate", action="store_true", help="change an instance even if its tenant health is not 200")
     ap.add_argument("--spec", default=str(SPEC))
     a = ap.parse_args(argv)
     spec = json.load(open(a.spec))
@@ -301,7 +338,7 @@ def main(argv=None):
     clients = {n: boto3.client(n, region_name=r) for n in ("ec2", "ssm", "lambda", "ecs", "eks")}
     sts = boto3.client("sts", region_name=r)
     steps = STEPS if a.step == "all" else (a.step,)
-    return run(clients, lambda: sts.get_caller_identity()["Account"], spec, a.apply, steps, a.check, a.instance)
+    return run(clients, lambda: sts.get_caller_identity()["Account"], spec, a.apply, steps, a.check, a.instance, gate=not a.no_health_gate)
 
 
 if __name__ == "__main__":

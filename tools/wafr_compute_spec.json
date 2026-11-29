@@ -14,5 +14,6 @@
   "nodejs20.x",
   "nodejs22.x",
   "nodejs24.x"
- ]
+ ],
+ "health_url_template": "https://{subdomain}.proxy.relayshield.net/_rs/health"
 }

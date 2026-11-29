@@ -100,9 +100,20 @@ class FakeList:
         return {self.key: self.items}
 
 
-def go(clients, apply=False, check=False, steps=T.STEPS, acct=ACCT, only=(), spec=SPEC):
+class Health:
+    """Fake health fetcher: status per URL (default 200), and a log of every URL asked, in order."""
+    def __init__(self, status=None, default=200):
+        self.status, self.default, self.asked = status or {}, default, []
+
+    def __call__(self, url):
+        self.asked.append(url)
+        return self.status.get(url, self.default)
+
+
+def go(clients, apply=False, check=False, steps=T.STEPS, acct=ACCT, only=(), spec=SPEC, health=None, gate=True):
     lines = []
-    rc = T.run(clients, lambda: acct, spec, apply, steps, check, only, NOW, out=lines.append)
+    rc = T.run(clients, lambda: acct, spec, apply, steps, check, only, NOW, out=lines.append,
+               health=health or Health(), gate=gate)
     return rc, "\n".join(lines)
 
 
@@ -210,6 +221,55 @@ class Ec2Decisions(unittest.TestCase):
 
     def test_apply_and_check_together_refused(self):
         self.assertEqual(go(clients(), apply=True, check=True, only=("i-1",))[0], 2)
+
+
+class HealthGate(unittest.TestCase):
+    URL = "https://t1.proxy.relayshield.net/_rs/health"
+
+    def test_a_tenant_that_is_not_answering_200_is_refused_and_nothing_is_changed(self):
+        e = FakeEC2([inst(tokens="optional")])
+        h = Health({self.URL: 502})
+        rc, out = go(clients(ec2=e), apply=True, steps=("ec2",), only=("i-1",), health=h)
+        self.assertEqual((rc, e.mods), (1, []))
+        self.assertIn("REFUSED", out)
+        self.assertIn("answered 502", out)
+        self.assertNotIn("CHANGED", out)
+
+    def test_a_healthy_tenant_is_changed_and_health_is_fetched_again_afterwards(self):
+        e = FakeEC2([inst(tokens="optional")])
+        h = Health()
+        rc, out = go(clients(ec2=e), apply=True, steps=("ec2",), only=("i-1",), health=h)
+        self.assertEqual(e.mods, [("i-1", "required", "enabled")])
+        self.assertEqual(h.asked, [self.URL, self.URL])
+        self.assertIn("health after: 200", out)
+
+    def test_health_is_checked_BEFORE_the_change_not_only_after(self):
+        order = []
+        e = FakeEC2([inst(tokens="optional")])
+        orig = e.modify_instance_metadata_options
+        e.modify_instance_metadata_options = lambda **kw: (order.append("modify"), orig(**kw))
+        go(clients(ec2=e), apply=True, steps=("ec2",), only=("i-1",), health=lambda u: (order.append("health"), 200)[1])
+        self.assertEqual(order, ["health", "modify", "health"])
+
+    def test_an_instance_with_no_tenant_tag_is_refused_because_health_cannot_be_checked(self):
+        e = FakeEC2([inst(tokens="optional", tenant="")])
+        e.i[0]["Tags"] = [t for t in e.i[0]["Tags"] if t["Key"] != "tenant_id"]
+        rc, out = go(clients(ec2=e), apply=True, steps=("ec2",), only=("i-1",))
+        self.assertEqual((rc, e.mods), (1, []))
+        self.assertIn("no tenant_id tag", out)
+
+    def test_no_health_gate_flag_changes_an_unhealthy_tenant(self):
+        e = FakeEC2([inst(tokens="optional")])
+        h = Health({self.URL: 502})
+        go(clients(ec2=e), apply=True, steps=("ec2",), only=("i-1",), health=h, gate=False)
+        self.assertEqual(e.mods, [("i-1", "required", "enabled")])
+        self.assertEqual(h.asked, [])
+
+    def test_tenant_id_underscores_become_hyphens_in_the_health_url(self):
+        self.assertEqual(T.health_url(SPEC, "tnt_test_e2e_001"), "https://tnt-test-e2e-001.proxy.relayshield.net/_rs/health")
+
+    def test_fetch_status_never_raises_and_returns_zero_when_nothing_answers(self):
+        self.assertEqual(T.fetch_status("http://127.0.0.1:9/_rs/health"), 0)
 
 
 class PatchingDecisions(unittest.TestCase):

@@ -25,6 +25,8 @@ Context: `docs/security/identity_center_runbook.md` phase 2, `tools/wafr_keys.py
 - [ ] **6. SEC 11 pipeline audit (1 to 2 of 7 practices).** `security_audit.yml` and `tests.yml` exist. Build a tool that checks every workflow for a `permissions:` block, pinned actions and stored keys; add Dependabot and CodeQL configuration (free). Does not clear SEC 11.
 - [ ] **7. Run what is already built (REL and OPS tools marked UNRUN in `wafr_practice_map_2026-10-29.md`).** Concurrency, alarms, retention, quota, async failures, dashboard, tracing, DynamoDB protection. Founder runs each, dry run first. The cheapest movement available; no build needed.
 
+- [ ] **Before the FTR or any listing review: reconcile the architecture statements.** `bundle_b_architecture_details_2026-09-20.md` (around line 100) says the product uses no EC2 instances, containers or persistent compute; the hosted MCP Proxy Firewall runs one EC2 instance per tenant (`relayshield_hosted_provision.py`, founder confirmation 2026-11-29). Decide whether the Bundle B statement is scoped to a different product and says so, or needs correcting. A listing claim that is false after approval is the failure `CLAUDE.md` already warns about. Dated 2026-09-20, before the hosted proxy launched (blog post 2026-11-13).
+
 **Rule from the founder, 2026-11-29: work a session recommends is written to memory and this file BEFORE the session builds anything.** A session must never again tell him earlier work was not recorded.
 
 ## 🚪 FRONT-DOORS — discovery surfaces, added 2026-09-01

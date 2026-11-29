@@ -1,0 +1,18 @@
+{
+ "account": "239677749008",
+ "region": "us-east-1",
+ "_note": "PROPOSED by Claude 2026-11-29; the owner confirms. approved_amis is the image the hosted-proxy provisioner launches (AMI_ID in relayshield_hosted_provision.py); add a new id here in the same commit that changes AMI_ID. max_image_age_days is a proposal, not a measured figure. supported_lambda_runtimes is UNVERIFIED against AWS's runtime support table (docs.aws.amazon.com is unreachable from the build container): the dry run prints the runtimes actually in use, so check this list against that output and against the AWS documentation before trusting a green result.",
+ "approved_amis": [
+  "ami-02163c3eefea6a447"
+ ],
+ "max_image_age_days": 365,
+ "supported_lambda_runtimes": [
+  "python3.11",
+  "python3.12",
+  "python3.13",
+  "python3.14",
+  "nodejs20.x",
+  "nodejs22.x",
+  "nodejs24.x"
+ ]
+}

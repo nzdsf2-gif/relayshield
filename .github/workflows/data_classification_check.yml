@@ -12,12 +12,14 @@ name: Data Classification Check
 # (AWS_PROFILE=relayshield python3 tools/wafr_data_classification.py). Say that in the WAFR Note.
 #
 # If the role cannot read, the run is also red (blocked), because a check that cannot see must never report clean.
-# The read grant is tools/apply_data_classification_read_policy.sh. Do NOT merge this workflow to main before the
-# first dry run and the --apply have been done on the Mac, or the first scheduled run is red by design.
+# The read grant is tools/apply_data_classification_read_policy.sh. The schedule is OFF until the
+# first dry run and the --apply have been done on the Mac (see the comment on the `on:` block).
 
 on:
-  schedule:
-    - cron: '41 14 * * 1'   # Mondays, 14:41 UTC
+  # SCHEDULE IS OFF ON PURPOSE. Until the first dry run has been read and the findings dealt with, a scheduled run
+  # would be red by design. To enable it, delete the leading '# ' from the next two lines (and keep workflow_dispatch):
+  # schedule:
+  #   - cron: '41 14 * * 1'   # Mondays, 14:41 UTC
   workflow_dispatch:
 
 jobs:

@@ -1,0 +1,21 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ComputeAuditReadOnly",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:DescribeInstances",
+        "ec2:DescribeImages",
+        "ec2:DescribeSecurityGroups",
+        "ssm:DescribeInstanceInformation",
+        "ssm:ListAssociations",
+        "ssm:DescribeInstancePatchStates",
+        "lambda:ListFunctions",
+        "ecs:ListClusters",
+        "eks:ListClusters"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

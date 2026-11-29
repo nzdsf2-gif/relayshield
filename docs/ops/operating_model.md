@@ -1,9 +1,9 @@
 # Operating model: ownership, change requests, escalation, communications
 
-**STATUS: DRAFT, written 2026-10-29 by Claude from the repo. The six CONFIRM items were answered by the owner on 2026-11-29 and are
-incorporated below. NOT YET ADOPTED: it becomes standing only when the owner replaces this line.** The Well-Architected Tool's operational-excellence practices ask whether these mechanisms
-exist. For a one-person company the honest answer is a short document and not a pretended team, so this document says that.
-It becomes standing when Andrew Gibbs replaces this line with "ADOPTED <date>".
+**STATUS: ADOPTED 2026-11-29** by Andrew Gibbs, Founder and owner (confirmed in a Claude Code session on that date). Drafted 2026-10-29
+from the repo; the six open items were answered by the owner on 2026-11-29 and are incorporated below. Review annually and after any declared
+P1 or P2 incident. The Well-Architected Tool's operational-excellence practices ask whether these mechanisms exist. For a one-person
+company the honest answer is a short document and not a pretended team, so this document says that.
 
 Covers WAFR Operational Excellence: *Mechanisms exist to manage responsibilities and ownership*, *Mechanisms exist to request
 additions, changes, and exceptions*, *Responsibilities between teams are predefined or negotiated*, *Escalation is

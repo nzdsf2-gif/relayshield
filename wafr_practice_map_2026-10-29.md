@@ -15,15 +15,15 @@ and states why in the Note.
 |---|---|---|
 | Implement distributed tracing | `tools/wafr_observability.py --step tracing` (X-Ray on 4 Lambdas and the API stage) | UNRUN |
 | Create support plans for production workloads | a paid AWS Support plan; search summary says Business Support+ from $29 per month (UNVERIFIED) | ANDREW |
-| Mechanisms exist to manage responsibilities and ownership | `docs/ops/operating_model.md` section 1 | DRAFT |
-| Mechanisms exist to request additions, changes, and exceptions | operating model section 2 | DRAFT |
-| Responsibilities between teams are predefined or negotiated | operating model section 1; one-person company | DRAFT, N/A? |
-| Escalation is encouraged | operating model section 3 (CONFIRM items) | DRAFT, ANDREW |
-| Communications are timely, clear, and actionable | operating model section 4 plus alarms (UNRUN) | DRAFT |
-| Team members are encouraged to maintain and grow their skill sets | operating model section 5 (CONFIRM what is actually done) | ANDREW |
-| Resource teams appropriately | operating model section 5 | DRAFT, ANDREW |
-| Ensure personnel capability | operating model section 5 | DRAFT, ANDREW |
-| Evaluate internal customer needs | operating model section 6 (CONFIRM cadence) | ANDREW |
+| Mechanisms exist to manage responsibilities and ownership | `docs/ops/operating_model.md` section 1 | EVIDENCE EXISTS: operating model ADOPTED 2026-11-29; founder ticks in the Tool |
+| Mechanisms exist to request additions, changes, and exceptions | operating model section 2 | EVIDENCE EXISTS: operating model ADOPTED 2026-11-29; founder ticks in the Tool |
+| Responsibilities between teams are predefined or negotiated | operating model section 1; one-person company | EVIDENCE EXISTS: operating model ADOPTED 2026-11-29; founder ticks in the Tool |
+| Escalation is encouraged | operating model section 3 | EVIDENCE EXISTS: operating model ADOPTED 2026-11-29; founder ticks in the Tool |
+| Communications are timely, clear, and actionable | operating model section 4 plus alarms (UNRUN) | PARTIAL: the document is ADOPTED 2026-11-29; the alarms are still UNRUN, so the Note says communications are by email and the alarm path is not yet applied |
+| Team members are encouraged to maintain and grow their skill sets | operating model section 5 | EVIDENCE EXISTS: operating model ADOPTED 2026-11-29; founder ticks in the Tool |
+| Resource teams appropriately | operating model section 5 | EVIDENCE EXISTS: operating model ADOPTED 2026-11-29; founder ticks in the Tool |
+| Ensure personnel capability | operating model section 5 | EVIDENCE EXISTS: operating model ADOPTED 2026-11-29; founder ticks in the Tool |
+| Evaluate internal customer needs | operating model section 6 | EVIDENCE EXISTS: operating model ADOPTED 2026-11-29; founder ticks in the Tool |
 
 ## Reliability (37 practices)
 

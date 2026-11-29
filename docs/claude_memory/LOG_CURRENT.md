@@ -242,3 +242,10 @@ The founder completed phase 1 steps 1 to 8 in the previous SEC 2 session and the
 * **Open at the end of this entry:** the founder ticks the OPS practices; runs the SEC 7 and SEC 6 steps in `TODO.md`; the Tool count (23) can move only after those, and nothing is claimed about whether it will.
 * Pre-existing, not mine: `tools/run_test_suite.py` reports 2 NEW failures in this container (`test_scamkit_fingerprinting.py`, `test_stripe_webhook_queue_mode.py`) with or without this session's files; probably missing dependencies here, unconfirmed.
 * Public repository rule: the repo records controls to build and next actions. Findings stay in chat.
+
+## 2026-11-29 (LATER): FIRST REAL DRY RUNS OF SEC 7 AND SEC 6 READ BY THE FOUNDER. SEC 7 MAPPING ACCEPTED. NOTHING APPLIED YET.
+
+* **Both tools ran against the real account** (account guard passed) and the founder read the output. Per the public repository rule the findings stay in chat; this entry records only what was done and what is next.
+* **SEC 7:** 12 stores the spec had no rule for were added the same day (token and nonce tables as secrets, rate-limit and scan tables as proxy metadata, the SIM-swap alerts table as personal data, four buckets and two staging tables as public-or-internal; the founder stated the staging tables hold threat-intel staging data only). The founder ACCEPTED the mapping and `owner_reviewed` is true. Evidence for the token tables: `etsy_oauth.js`.
+* **Next, in order (founder runs, blocks sent in chat):** patch scan association (`--apply --step patching`); the IMDSv2 change on ONE instance first, then verify the tenant health URL pattern `https://<tenant-id-with-hyphens>.proxy.relayshield.net/_rs/health` and SSM Online, then the rest one at a time; SEC 7 `--apply`; the two read-grant scripts; enable both schedules; tick only per the clean `--check`.
+* **Follow-up for a later session:** add a check to `wafr_compute.py` that reconciles the EC2 fleet against the `relayshield_hosted_proxies` registry (one instance per tenant, none without a registry record). Not built.

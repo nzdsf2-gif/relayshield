@@ -189,7 +189,7 @@ class Decisions(unittest.TestCase):
         self.assertIn("BLOCKED", out)
 
     def test_proposed_mapping_notice_shows_until_owner_reviews(self):
-        _, out = go({"dynamodb": FakeDDB({})}, steps=("dynamodb",))
+        _, out = go({"dynamodb": FakeDDB({})}, steps=("dynamodb",), spec=dict(SPEC, owner_reviewed=False))
         self.assertIn("PROPOSAL", out)
         _, out2 = go({"dynamodb": FakeDDB({})}, steps=("dynamodb",), spec=dict(SPEC, owner_reviewed=True))
         self.assertNotIn("PROPOSAL", out2)

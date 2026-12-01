@@ -507,9 +507,14 @@ class TestApprovedFamilies(unittest.TestCase):
         "irontoll", "wazza", "n0va", "ghostcode",
         "knight-office", "milk-dragon", "phantomsub",
         "athena-stealthroute", "skyw4lker",
+        # Approved after this test was written; each is recorded in the comment
+        # above APPROVED_FAMILIES in relayshield_scamkit.py. Updated 2026-12-01
+        # when this test was found failing and gating every deploy.
+        "madape", "blackapex", "jieyou", "themailer", "bluekit", "eviltokens",
+        "haozi", "iron-man-system", "kali365", "knightoffice",
     }
 
-    def test_twenty_two_approved_names(self):
+    def test_approved_names(self):
         self.assertEqual(set(sk.APPROVED_FAMILIES), self.EXPECTED)
 
     def test_family_status_for(self):

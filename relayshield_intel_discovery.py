@@ -445,6 +445,12 @@ async def _discover(session_data: dict) -> dict:
                 )
                 continue
 
+            # A channel already queued or rejected is left exactly as it is: a
+            # search hit must not re-queue what the classifier already decided,
+            # nor reactivate what it rejected.
+            if existing and existing.get("category") in ("pending_review", "rejected_by_classifier"):
+                continue
+
             # Verify accessibility
             try:
                 entity = await client.get_entity(username)
@@ -456,18 +462,43 @@ async def _discover(session_data: dict) -> dict:
             member_count = await _get_member_count(client, entity)
 
             description = getattr(chat, "title", username)
-            item = {
-                "username":      username,
-                "category":      existing.get("category", category) if existing else category,
-                "description":   description,
-                "member_count":  member_count,
-                "first_seen":    existing.get("first_seen", now_ts) if existing else now_ts,
-                "last_verified": now_ts,
-                "active":        True,
-                "keyword_match": keyword,
-            }
+            # CHANGED 2026-12-01: a keyword search hit is a LEAD, not a decision.
+            # Search returns up to MAX_PER_KEYWORD results per keyword and most
+            # are unrelated channels that merely contain the word, but they used
+            # to be written active=True and monitored immediately, with no
+            # review. Now a NEW hit lands in pending_review, the queue the
+            # OSINT-2 classifier (and tools/triage_channels.py) works from, with
+            # the keyword's inferred category kept as keyword_category. A channel
+            # that already exists and was accepted before keeps its category and
+            # is re-verified as active, unchanged.
+            if existing:
+                item = {
+                    "username":      username,
+                    "category":      existing.get("category", category),
+                    "description":   description,
+                    "member_count":  member_count,
+                    "first_seen":    existing.get("first_seen", now_ts),
+                    "last_verified": now_ts,
+                    "active":        True,
+                    "keyword_match": keyword,
+                }
+                result_category = item["category"]
+            else:
+                item = {
+                    "username":         username,
+                    "category":         "pending_review",
+                    "keyword_category": category,
+                    "description":      description,
+                    "member_count":     member_count,
+                    "first_seen":       now_ts,
+                    "last_verified":    now_ts,
+                    "active":           False,
+                    "keyword_match":    keyword,
+                    "discovery_method": "keyword_search",
+                }
+                result_category = "pending_review"
             table.put_item(Item=item)
-            newly_added.append({"username": username, "description": description, "members": member_count, "category": category})
+            newly_added.append({"username": username, "description": description, "members": member_count, "category": result_category})
             logger.info("Added channel: @%s (%d members, %s)", username, member_count, category)
             await asyncio.sleep(1)  # rate-limit courtesy pause
 
@@ -596,6 +627,13 @@ async def _crawl_cross_promotion(client, table, seen_usernames: set[str], now_ts
 # ---------------------------------------------------------------------------
 
 def lambda_handler(event, context):
+    # ci.import-probe guard. deploy_lambdas.yml invokes every function it
+    # deploys with {"source": "ci.import-probe"} to prove the module imports.
+    # Without this return the probe would take the lock and run a full Telethon
+    # discovery pass on the live session. Mirrors relayshield_intel_monitor.py.
+    if isinstance(event, dict) and event.get("source") == "ci.import-probe":
+        logger.info("ci.import-probe: module imported, returning without discovering")
+        return {"statusCode": 200, "probe": "ok"}
     logger.info("INTEL-DISCOVERY starting")
 
     if not _acquire_lock():

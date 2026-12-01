@@ -988,12 +988,10 @@ Added 2026-12-01. Source: the founder's checklist (14 routes, each verified from
 The checklist's "Before you submit anything" list applies to every route: LICENSE file, GitHub topics, README corpus figures, a
 400x400 PNG logo, the Glama decision, and no "50 free calls, then $49" as an enforced claim.
 
-**npm, checked first, 2026-12-01: NOT LISTABLE, and there is no command that changes that.** Registry check this session:
-`relayshield-firewall`, `relayshield-mcp`, `relayshield-screen` and `@relayshield/firewall` all return 404. PyPI holds
-`relayshield-firewall` 0.3.0 (MIT, Python >= 3.10). This repo has no `package.json` for the firewall (`mcp_proxy/` is Python); the Node
-MCP package here, `relayshield/mcp-server`, is `@relayshield/bankr-mcp`, a different product. Publishing is the listing, so an npm front
-door needs a NEW JavaScript artefact. **Recommendation: a thin launcher package, `npx relayshield-firewall` spawning
-`uvx relayshield-firewall`**, which gives the npm search surface without a second implementation. Costs about one session, and the
-buyer needs Python and uv installed, which the README must say. Needs from the founder before it is built or published: an npm account
-with two-factor, the exact console-script name the PyPI package installs, and the unscoped-versus-`@relayshield` scope decision.
-**Not built.** Nothing is published.
+**npm, 2026-12-01 (updated later the same day): the package is `relayshield-screen` 0.1.0, a dependency-free JavaScript port of the Python
+`relayshield-screen` CLI (not a launcher over `uvx`; that earlier recommendation is superseded by the founder's package).** Registry check:
+`relayshield-screen` returns 404, so the name is free. Source lives in the founder's firewall repo, not here; the founder uploaded
+`package.json`, the lockfile, `README.md`, `LICENSE`, `src/index.js`, `bin/relayshield-screen.js` and four test files. The other `src/*.js` files and
+`test/fake-server.js` were not seen. **README pre-publish decisions (founder, 2026-12-01): delete the corpus-figures sentence (counts go stale and a
+published version is immutable); keep the $49 and $109 prices (live).** NOT PUBLISHED. The first verification run went to the wrong folder (the main
+repo); nothing was published and the README edit there was a no-op.

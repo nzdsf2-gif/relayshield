@@ -306,3 +306,8 @@ The founder completed phase 1 steps 1 to 8 in the previous SEC 2 session and the
 * **npm (front door 1 of the 2026-11-30 checklist): nothing to publish.** All four candidate names 404; the firewall is Python. Recorded in `FRONT_DOORS.md` FD-16 with a recommendation (thin `npx` launcher over `uvx`). Not built, nothing published.
 * **Not done and not claimed:** nothing deployed; the msp-digest function timeout was not read; the `Tests` workflow on `main` still red and unread.
 
+## WHERE 2026-12-01 (EVENING: DEPLOY WIRING, DISCOVERY, NPM) LEFT THINGS. READ THIS FIRST. Supersedes the entry above where they differ.
+
+* **Done:** both drift checks read by the founder (stale, not hand-deployed); msp-digest and crypto-monitor mapped into `deploy_lambdas.yml`; invoke grant added to `iam_github_deploy_invoke.json` (AWS half NOT applied); the red deploy gate was one stale pin (`test_scamkit_fingerprinting.py`, 22 vs 32 approved families), updated, full suite 124 files 0 new failures; PR 62 merged (sweep 004); discovery keyword hits now `pending_review`, probe guard added, tests `test_intel_discovery_pending_review.py` (mutation-checked).
+* **Not done:** nothing deployed; invoke grant not applied; discovery not mapped (drift output not read); npm not published. The founder's first npm verification ran in the wrong folder (`~/dev/relayshield`), so a README edit command also ran against this repo's README.md; check `git status` there. Corpus figures sentence to be deleted from the npm README; prices kept.
+

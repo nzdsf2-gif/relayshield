@@ -530,3 +530,5 @@ def lambda_handler(event, context):
         "scan_complete": stats["scan_complete"],
         "stopped_early": stopped_early,
     }
+
+# Deployed by deploy_lambdas.yml from 2026-12-01 (previously hand-deployed).

@@ -285,3 +285,5 @@ def lambda_handler(event: dict, context) -> dict:
         logger.warning("crypto monitor stopped early: time budget reached, rest next run")
     logger.info("crypto monitor complete")
     return {"statusCode": 200, "stopped_early": stopped_early}
+
+# Deployed by deploy_lambdas.yml from 2026-12-01 (previously hand-deployed).

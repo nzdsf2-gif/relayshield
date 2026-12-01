@@ -1923,7 +1923,7 @@ LANDING_PAGE = """<!DOCTYPE html>
   Slack, Discord, LinkedIn, X and Telegram, throwing away the click-through
   at the last inch of a funnel we were paying for everywhere else.
 -->
-<meta name="description" content="Threat intelligence and identity-compromise APIs for developers and AI agents. 785K indicators (10M+ citations) from 136 monitored Telegram marketplaces and 20 feeds. Breach, infostealer, SIM-swap, LLM credential exposure, MCP registry risk. Pay-as-you-go, no minimum.">
+<meta name="description" content="Threat intelligence and identity-compromise APIs for developers and AI agents. 930K+ indicators (12.5M citations) from 147 monitored Telegram marketplaces and 20 feeds. Breach, infostealer, SIM-swap, LLM credential exposure, MCP registry risk. Pay-as-you-go, no minimum.">
 <link rel="canonical" href="https://api.relayshield.net/developers">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 
@@ -1931,7 +1931,7 @@ LANDING_PAGE = """<!DOCTYPE html>
 <meta property="og:site_name" content="RelayShield">
 <meta property="og:url" content="https://api.relayshield.net/developers">
 <meta property="og:title" content="RelayShield API: Security Intelligence for Developers &amp; Agents">
-<meta property="og:description" content="785K indicators (10M+ citations) from 136 monitored Telegram marketplaces and 20 authoritative feeds. Breach, infostealer, SIM-swap, LLM credential exposure and MCP registry risk, over REST, MCP, STIX/TAXII and x402. Pay-as-you-go, no minimum.">
+<meta property="og:description" content="930K+ indicators (12.5M citations) from 147 monitored Telegram marketplaces and 20 authoritative feeds. Breach, infostealer, SIM-swap, LLM credential exposure and MCP registry risk, over REST, MCP, STIX/TAXII and x402. Pay-as-you-go, no minimum.">
 <meta property="og:image" content="https://blog.relayshield.net/developers-og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -1939,7 +1939,7 @@ LANDING_PAGE = """<!DOCTYPE html>
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="RelayShield API: Security Intelligence for Developers &amp; Agents">
-<meta name="twitter:description" content="785K indicators (10M+ citations) from 136 monitored Telegram marketplaces and 20 authoritative feeds. REST, MCP, STIX/TAXII and x402. Pay-as-you-go, no minimum.">
+<meta name="twitter:description" content="930K+ indicators (12.5M citations) from 147 monitored Telegram marketplaces and 20 authoritative feeds. REST, MCP, STIX/TAXII and x402. Pay-as-you-go, no minimum.">
 <meta name="twitter:image" content="https://blog.relayshield.net/developers-og.png">
 
 <link rel="alternate" type="application/json" href="https://api.relayshield.net/openapi.json" title="RelayShield OpenAPI specification">
@@ -2261,7 +2261,7 @@ LANDING_PAGE = """<!DOCTYPE html>
     <div class="price-card">
       <div class="endpoint">/v1/metered/asset-intel</div>
       <div class="price">$0.15<span class="per"> / call</span></div>
-      <div class="desc">Asset watchlist &amp; continuous monitoring: register domains and IPs for ongoing IOC surveillance. Actions: <code>register</code> assets, <code>sweep</code> all registered assets against the 785K indicator corpus (10M+ citations), <code>list</code> or <code>remove</code>. Webhook push alerts fire automatically when new IOCs match your registered assets</div>
+      <div class="desc">Asset watchlist &amp; continuous monitoring: register domains and IPs for ongoing IOC surveillance. Actions: <code>register</code> assets, <code>sweep</code> all registered assets against the 930K+ indicator corpus (12.5M citations), <code>list</code> or <code>remove</code>. Webhook push alerts fire automatically when new IOCs match your registered assets</div>
     </div>
     <div class="price-card">
       <div class="endpoint">/v1/metered/threat-actor</div>
@@ -2418,7 +2418,7 @@ curl -X POST https://api.relayshield.net/v1/webhook/configure \
 
 <div class="section" style="margin-top:2rem">
   <h2 class="section-title" id="threat-intelligence">Threat Intelligence API <span style="background:var(--accent);color:#fff;font-size:.7rem;padding:.15rem .5rem;border-radius:4px;margin-left:.5rem;vertical-align:middle">NEW</span></h2>
-  <p style="color:var(--muted);font-size:.95rem;margin:.5rem 0 1.25rem">RelayShield&apos;s edge is OSINT threat hunting most vendors can&apos;t reach: our own collection pipeline runs continuous, verified monitoring across <strong>136 monitored Telegram marketplaces</strong> (infostealer markets, credential dumps, breach announcements), not a static feed subscription. That&apos;s layered with <strong>785K indicators</strong> (10M+ citations) aggregated from <strong>20 authoritative external sources</strong> (abuse.ch, Spamhaus, AbuseIPDB, AlienVault OTX, PhishTank, CISA KEV, MITRE ATT&amp;CK/ATLAS, and more), covering emails, domains, IPs, hashes, phone numbers, and wallet addresses.</p>
+  <p style="color:var(--muted);font-size:.95rem;margin:.5rem 0 1.25rem">RelayShield&apos;s edge is OSINT threat hunting most vendors can&apos;t reach: our own collection pipeline runs continuous, verified monitoring across <strong>147 monitored Telegram marketplaces</strong> (infostealer markets, credential dumps, breach announcements), not a static feed subscription. That&apos;s layered with <strong>930K+ indicators</strong> (12.5M citations) aggregated from <strong>20 authoritative external sources</strong> (abuse.ch, Spamhaus, AbuseIPDB, AlienVault OTX, PhishTank, CISA KEV, MITRE ATT&amp;CK/ATLAS, and more), covering emails, domains, IPs, hashes, phone numbers, and wallet addresses. The corpus also includes 5,235 ransomware victim records.</p>
   <p style="color:var(--muted);font-size:.9rem;margin:.5rem 0 1.25rem;background:rgba(108,99,255,.07);border:1px solid rgba(108,99,255,.2);border-radius:8px;padding:.75rem 1rem"><strong style="color:var(--accent)">All 30 metered endpoints included.</strong> Both TI subscription tiers cover unlimited access to all metered API endpoints above: breach, SIM swap, infostealer, domain, OAuth &amp; token exposure, supply chain, session hijack detection, crypto asset surface, asset intel monitoring, threat actor intelligence, CVE × identity risk correlation, domain identity risk scoring, bulk IOC enrichment, IOC pivot, brand monitoring, bulk identity risk, agent framework exploit monitoring, MCP registry risk, prompt-injection breach detection, certificate expiry risk, passive DNS/IP reputation, scam-kit fingerprinting, scam-kit match, and campaign scan, in addition to the Threat Intelligence IOC and CVE feeds. No per-endpoint add-ons. One subscription, full access.</p>
   <table style="width:100%;border-collapse:collapse;font-size:.88rem;margin-bottom:1.5rem">
     <thead>
@@ -2569,7 +2569,7 @@ curl -X POST https://api.relayshield.net/v1/webhook/configure \
 
 <div class="section" style="margin-top:2rem">
   <h2 class="section-title" id="hosted-proxy-firewall">Hosted MCP Proxy Firewall <span style="background:var(--accent);color:#fff;font-size:.7rem;padding:.15rem .5rem;border-radius:4px;margin-left:.5rem;vertical-align:middle">NEW</span></h2>
-  <p style="color:var(--muted);font-size:.95rem;margin:.5rem 0 1.25rem">A wallet agent is an agent with a bank account. It sends funds, swaps tokens, and signs batched contract calls at machine speed. The Hosted MCP Proxy Firewall sits between your wallet agent and its MCP servers and screens every write call against RelayShield&apos;s live threat intelligence corpus (139 monitored Telegram marketplaces, 800K+ indicators, 10.9M citations) and your tenant&apos;s intent binding, before the call reaches the wallet. It works with Coinbase Wallet MCP and the MetaMask Agent Wallet. Every paying tenant gets a dedicated EC2 instance, single tenant by construction, with its own URL (your-tenant-id.proxy.relayshield.net), TLS handled by Caddy, and a per-tenant proxy token checked on every request. There is nothing to install, nothing to patch, nothing to keep running.</p>
+  <p style="color:var(--muted);font-size:.95rem;margin:.5rem 0 1.25rem">A wallet agent is an agent with a bank account. It sends funds, swaps tokens, and signs batched contract calls at machine speed. The Hosted MCP Proxy Firewall sits between your wallet agent and its MCP servers and screens every write call against RelayShield&apos;s live threat intelligence corpus (147 monitored Telegram marketplaces, 930K+ indicators, 12.5M citations) and your tenant&apos;s intent binding, before the call reaches the wallet. It works with Coinbase Wallet MCP and the MetaMask Agent Wallet. Every paying tenant gets a dedicated EC2 instance, single tenant by construction, with its own URL (your-tenant-id.proxy.relayshield.net), TLS handled by Caddy, and a per-tenant proxy token checked on every request. There is nothing to install, nothing to patch, nothing to keep running.</p>
   <div class="price-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr))">
     <div class="price-card" style="border-color:var(--accent)">
       <div class="endpoint" style="color:var(--accent)">Firewall, direct</div>
@@ -3704,7 +3704,7 @@ _SOURCE_BANNERS: dict[str, tuple[tuple[str, ...], str]] = {
             '  -H "Content-Type: application/json" \\\n'
             "  -d '{\"domain\": \"yourcompany.com\"}'</code></pre>"
             '<span style="display:block;margin-top:.7rem">We match 19 LLM credential formats across 14 '
-            "providers against 785K indicators (10M+ citations) from 136 monitored Telegram marketplaces. A clean result means "
+            "providers against 930K+ indicators (12.5M citations) from 147 monitored Telegram marketplaces. A clean result means "
             "nothing was found in the sources we queried, which is not the same as proof your keys are safe."
             "</span>")),
     ),

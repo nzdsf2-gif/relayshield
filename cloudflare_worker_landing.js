@@ -19,7 +19,7 @@ const HTML = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RelayShield: Identity Security, Threat Monitoring and Intelligence for the Agentic AI Era</title>
-<meta name="description" content="Identity security, threat monitoring and intelligence for the agentic AI era. TAP verifier for agentic commerce, MCP Proxy Firewall for AI agents, and threat intelligence APIs backed by 850K+ indicators across 145 monitored Telegram marketplaces.">
+<meta name="description" content="Identity security, threat monitoring and intelligence for the agentic AI era. TAP verifier for agentic commerce, MCP Proxy Firewall for AI agents, and threat intelligence APIs backed by 930K+ indicators across 147 monitored Telegram marketplaces.">
 <meta property="og:title" content="RelayShield: Identity Security, Threat Monitoring and Intelligence for the Agentic AI Era">
 <meta property="og:description" content="TAP verifier, MCP Proxy Firewall, and threat intelligence APIs for the agentic AI era.">
 <meta property="og:type" content="website">
@@ -211,7 +211,7 @@ const HTML = `<!DOCTYPE html>
   <div class="wrap">
     <span class="kicker">Identity Security for the Agentic AI Era</span>
     <h1>Identity Security, Threat Monitoring and <span class="accent">Intelligence</span> for the Agentic AI Era</h1>
-    <p class="sub">AI agents transact, browse, and call tools on your behalf. RelayShield verifies who is acting, screens what they touch, and watches the threat landscape behind them. Built on a live corpus of 850K+ threat indicators across 145 monitored Telegram marketplaces.</p>
+    <p class="sub">AI agents transact, browse, and call tools on your behalf. RelayShield verifies who is acting, screens what they touch, and watches the threat landscape behind them. Built on a live corpus of 930K+ threat indicators across 147 monitored Telegram marketplaces.</p>
     <div class="hero-ctas">
       <a class="btn btn-primary" href="https://api.relayshield.net/developers">Get API access</a>
       <a class="btn btn-ghost" href="#products" data-goto-tab="products">Explore products</a>
@@ -221,9 +221,10 @@ const HTML = `<!DOCTYPE html>
 
 <div class="metrics">
   <div class="wrap metrics-inner">
-    <div class="metric"><div class="num">145</div><div class="lbl">Monitored Telegram marketplaces</div></div>
-    <div class="metric"><div class="num">850K+</div><div class="lbl">Threat indicators</div></div>
-    <div class="metric"><div class="num">11M+</div><div class="lbl">Corpus citations</div></div>
+    <div class="metric"><div class="num">147</div><div class="lbl">Monitored Telegram marketplaces</div></div>
+    <div class="metric"><div class="num">930K+</div><div class="lbl">Threat indicators</div></div>
+    <div class="metric"><div class="num">12.5M</div><div class="lbl">Corpus citations</div></div>
+    <div class="metric"><div class="num">5,235</div><div class="lbl">Ransomware victim records</div></div>
   </div>
 </div>
 
@@ -697,7 +698,7 @@ var PRODUCT_DETAILS = {
     sub: 'RelayShield Passport, intent binding, and TAP and PAP verification, checked together',
     body: 'Three checks, in order, at the point where the action happens. 1. RelayShield Passport as identity: an agent presents a signed passport that can be issued, checked, and revoked. A revoked passport is blocked at the per-call check. 2. Intent Binding: before settlement, a signed binding records payer, counterparty, amount, currency, and artifact set, and a settle check allows only a match, once only. A repeat settle is blocked because the binding is consumed exactly once. Amount drift, recipient drift, scope expansion, a missing binding, and a revoked passport are blocked in Enforce and recorded for audit. 3. TAP and PAP transaction verifiers: TAP covers Visa Trusted Agent Protocol transactions, with RFC 9421 message signature verification, signing key validation against the Visa JWKS, intent mismatch detection, and threat corpus screening. PAP covers merchant checkout, with session token, DPoP proof, identity validation, and the same corpus screening.',
     body_html: 'Three ordered checks at the point where the action happens.<ol><li>RelayShield Passport as identity: an agent presents a signed passport that can be issued, checked, and revoked. A revoked passport is blocked at the per-call check.</li><li>Intent Binding: before settlement, a signed binding records payer, counterparty, amount, currency, and artifact set, and a settle check allows only a match, once only. A repeat settle is blocked because the binding is consumed exactly once. Amount drift, recipient drift, scope expansion, a missing binding, and a revoked passport are blocked in Enforce and recorded for audit.</li><li>TAP and PAP transaction verifiers: TAP covers Visa Trusted Agent Protocol transactions, with RFC 9421 message signature verification, signing key validation against the Visa JWKS, intent mismatch detection, and threat corpus screening. PAP covers merchant checkout, with session token, DPoP proof, identity validation, and the same corpus screening.</li></ol>',
-    list: ['RFC 9421 message signature verification', 'Signing key validation against Visa JWKS', 'Intent mismatch detection on payment details', 'Agent identity screening against the 850K+ indicator corpus', 'RelayShield Passport identity, issued, checked, and revoked', 'Intent binding and settle check, exactly once', 'Signed verification receipts'],
+    list: ['RFC 9421 message signature verification', 'Signing key validation against Visa JWKS', 'Intent mismatch detection on payment details', 'Agent identity screening against the 930K+ indicator corpus', 'RelayShield Passport identity, issued, checked, and revoked', 'Intent binding and settle check, exactly once', 'Signed verification receipts'],
     links: [
       { text: '$79/mo flat', href: 'https://api.relayshield.net/developers', cls: 'btn btn-primary btn-sm' },
       { text: 'API docs', href: 'https://api.relayshield.net/developers', cls: 'btn btn-ghost btn-sm' }
@@ -716,7 +717,7 @@ var PRODUCT_DETAILS = {
   ti: {
     tag: 'Live', title: 'Threat Intelligence APIs',
     sub: 'The corpus behind everything we build',
-    body: 'REST, MCP, and x402 pay-per-call access to the RelayShield corpus: 850K+ indicators and 11M+ citations across 145 monitored Telegram marketplaces and 20 authoritative feeds. Breach exposure, infostealer logs, SIM swap signals, wallet and domain reputation, and MCP registry risk. Now with live licenses on AWS Marketplace.',
+    body: 'REST, MCP, and x402 pay-per-call access to the RelayShield corpus: 930K+ indicators and 12.5M citations across 147 monitored Telegram marketplaces and 20 authoritative feeds. Breach exposure, infostealer logs, SIM swap signals, wallet and domain reputation, and MCP registry risk. Now with live licenses on AWS Marketplace.',
     list: ['Live licenses on AWS Marketplace', 'REST, MCP, STIX/TAXII, and x402 rails', 'Breach, infostealer, SIM swap, wallet, domain, and MCP registry coverage', 'Free checks with no signup', 'Pay per call when you scale'],
     links: [
       { text: 'Browse the API', href: 'https://api.relayshield.net/developers', cls: 'btn btn-primary btn-sm' },
@@ -740,8 +741,8 @@ var PRODUCT_DETAILS = {
   solana: {
     tag: 'Live', title: 'Solana Crypto Shield Mobile',
     sub: 'Wallet screening in your pocket',
-    body: 'Crypto Shield Mobile brings RelayShield scam checks to your phone, with Solana wallet screening built in. Check wallet addresses, links, and tokens before you sign a transaction. The same 850K+ indicator corpus, in your pocket.',
-    list: ['Solana wallet address screening', 'Link and token checks before you sign', 'Phishing and drainer detection', 'Same 850K+ indicator corpus as the API', 'Phone friendly: works where mobile browsers do not support extensions'],
+    body: 'Crypto Shield Mobile brings RelayShield scam checks to your phone, with Solana wallet screening built in. Check wallet addresses, links, and tokens before you sign a transaction. The same 930K+ indicator corpus, in your pocket.',
+    list: ['Solana wallet address screening', 'Link and token checks before you sign', 'Phishing and drainer detection', 'Same 930K+ indicator corpus as the API', 'Phone friendly: works where mobile browsers do not support extensions'],
     links: [
       { text: 'Crypto Shield mobile', href: 'https://cryptoshieldmobile.relayshield.net', cls: 'btn btn-primary btn-sm' }
     ]
@@ -777,7 +778,7 @@ var PRODUCT_DETAILS = {
     tag: 'Live', title: 'Chrome Extension',
     sub: 'Scam checks in your browser',
     body: 'The RelayShield Chrome extension screens links and pages as you browse, with tri-state verdicts: BLOCKED, FLAGGED, ALLOWED. An ALLOWED verdict means no flags were found, with caveats shown.',
-    list: ['Tri-state verdicts: BLOCKED, FLAGGED, ALLOWED', 'Screenshot to verdict', 'Same 850K+ indicator corpus', 'Privacy respecting: checks run against the API, browsing stays local'],
+    list: ['Tri-state verdicts: BLOCKED, FLAGGED, ALLOWED', 'Screenshot to verdict', 'Same 930K+ indicator corpus', 'Privacy respecting: checks run against the API, browsing stays local'],
     links: [
       { text: 'Get the extension', href: 'https://api.relayshield.net/developers', cls: 'btn btn-primary btn-sm' }
     ]
@@ -881,7 +882,7 @@ const POPPY_JSON = `{
     {
       "type": "mcp",
       "url": "https://relayshieldadmin-relayshield-free-mcp.hf.space/mcp",
-      "description": "RelayShield Scam Checks: free MCP server for threat intelligence screening. Check MCP servers, wallets, domains, URLs, and phone numbers against the RelayShield corpus (145 monitored Telegram marketplaces, 850K+ indicators, 11M+ citations). No API key required for the free tier."
+      "description": "RelayShield Scam Checks: free MCP server for threat intelligence screening. Check MCP servers, wallets, domains, URLs, and phone numbers against the RelayShield corpus (147 monitored Telegram marketplaces, 930K+ indicators, 12.5M citations). No API key required for the free tier."
     }
   ]
 }`;
@@ -1658,12 +1659,12 @@ const LOGO_PNG_BYTES = Uint8Array.from(atob(LOGO_PNG_BASE64), (c) => c.charCodeA
 // PRODUCT-FEED-V3-2026-11-19: v3 feed, target_countries=US on all rows.
 // PRODUCT-FEED-V4-2026-11-19: v4 feed, store_country=US on all rows.
 const PRODUCT_FEED_CSV = `item_id,title,description,url,brand,seller_name,image_url,availability,price,target_countries,store_country
-rs-order-screening,RelayShield Order Screening,"Screen Shopify orders against live threat intel. Each order is checked against 850K+ indicators across 145 monitored Telegram marketplaces, with 11M+ citations. High-risk orders are tagged relayshield-high-risk, medium-risk flagged for review with a timeline note. RelayShield never blocks, cancels, or refunds an order, and never calls an order safe. Privacy-first: emails SHA-256 hashed, never stored raw, 90-day retention. Includes 100 free screenings.",https://apps.shopify.com/relayshield-order-screening,RelayShield,RelayShield LLC,https://relayshield.net/relayshield-logo.png,in_stock,29.00 USD,US,US
-rs-mcp-proxy-firewall-direct,RelayShield MCP Proxy Firewall (Direct),"Hosted MCP Proxy Firewall for a single developer or SMB. Screens every MCP tool call and tool result against live threat intel from 145 monitored Telegram marketplaces, 850K+ indicators, 11M+ citations. Intent binding (Policy 1 bound actions only, Policy 2 step-up for high-risk actions), opt-in PII redaction, and audit trail. Includes 20,000 screened calls per month, 0.002 USD per call overage. Dedicated hosted instance, no self-hosting.",https://relayshield.net,RelayShield,RelayShield LLC,https://relayshield.net/relayshield-logo.png,in_stock,49.00 USD,US,US
-rs-mcp-proxy-firewall-msp,"RelayShield MCP Proxy Firewall (MSP, per client org)","Hosted MCP Proxy Firewall for MSPs and distributors, priced per client org. Screens every MCP tool call and tool result against live threat intel from 145 monitored Telegram marketplaces, 850K+ indicators, 11M+ citations. Intent binding, opt-in PII redaction, per-tenant audit trail, and tenant-scoped console login. Includes 20,000 screened calls per client org per month, 0.002 USD per call overage. Dedicated hosted instance per client org.",https://relayshield.net,RelayShield,RelayShield LLC,https://relayshield.net/relayshield-logo.png,in_stock,69.00 USD,US,US
+rs-order-screening,RelayShield Order Screening,"Screen Shopify orders against live threat intel. Each order is checked against 930K+ indicators across 147 monitored Telegram marketplaces, with 12.5M citations. High-risk orders are tagged relayshield-high-risk, medium-risk flagged for review with a timeline note. RelayShield never blocks, cancels, or refunds an order, and never calls an order safe. Privacy-first: emails SHA-256 hashed, never stored raw, 90-day retention. Includes 100 free screenings.",https://apps.shopify.com/relayshield-order-screening,RelayShield,RelayShield LLC,https://relayshield.net/relayshield-logo.png,in_stock,29.00 USD,US,US
+rs-mcp-proxy-firewall-direct,RelayShield MCP Proxy Firewall (Direct),"Hosted MCP Proxy Firewall for a single developer or SMB. Screens every MCP tool call and tool result against live threat intel from 147 monitored Telegram marketplaces, 930K+ indicators, 12.5M citations. Intent binding (Policy 1 bound actions only, Policy 2 step-up for high-risk actions), opt-in PII redaction, and audit trail. Includes 20,000 screened calls per month, 0.002 USD per call overage. Dedicated hosted instance, no self-hosting.",https://relayshield.net,RelayShield,RelayShield LLC,https://relayshield.net/relayshield-logo.png,in_stock,49.00 USD,US,US
+rs-mcp-proxy-firewall-msp,"RelayShield MCP Proxy Firewall (MSP, per client org)","Hosted MCP Proxy Firewall for MSPs and distributors, priced per client org. Screens every MCP tool call and tool result against live threat intel from 147 monitored Telegram marketplaces, 930K+ indicators, 12.5M citations. Intent binding, opt-in PII redaction, per-tenant audit trail, and tenant-scoped console login. Includes 20,000 screened calls per client org per month, 0.002 USD per call overage. Dedicated hosted instance per client org.",https://relayshield.net,RelayShield,RelayShield LLC,https://relayshield.net/relayshield-logo.png,in_stock,69.00 USD,US,US
 rs-agent-verifiers-bundle,RelayShield Agent Verifiers Bundle,"Verification bundle for agentic commerce: TAP Verifier, PAP, Passport identity, Intent binding and settle check, plus threat corpus screening. Includes 100 free verifications per month. Verifier calls count toward the 20,000 screened-call pool. Built for agents that transact: verify the counterparty before the call, not after.",https://relayshield.net,RelayShield,RelayShield LLC,https://relayshield.net/relayshield-logo.png,in_stock,79.00 USD,US,US
 rs-tap-verifier,RelayShield TAP Verifier,"Standalone TAP (Trusted Agent Protocol) verifier. Verify TAP agent credentials before transacting, with threat corpus screening on the counterparty. For agents and businesses that need credential verification without the full verifiers bundle.",https://relayshield.net,RelayShield,RelayShield LLC,https://relayshield.net/relayshield-logo.png,in_stock,49.00 USD,US,US
-rs-personal-shield,RelayShield Personal Shield,"Threat intel monitoring for Telegram and WhatsApp. RelayShield watches 145 monitored Telegram marketplaces and flags stolen credentials, stealer logs, and scam-kit activity tied to you. Alerts via the Telegram and WhatsApp bots.",https://relayshield.net,RelayShield,RelayShield LLC,https://relayshield.net/relayshield-logo.png,in_stock,14.99 USD,US,US
+rs-personal-shield,RelayShield Personal Shield,"Threat intel monitoring for Telegram and WhatsApp. RelayShield watches 147 monitored Telegram marketplaces and flags stolen credentials, stealer logs, and scam-kit activity tied to you. Alerts via the Telegram and WhatsApp bots.",https://relayshield.net,RelayShield,RelayShield LLC,https://relayshield.net/relayshield-logo.png,in_stock,14.99 USD,US,US
 `;
 
 // CHANGELOG-ROUTE-2026-11-18
@@ -1829,7 +1830,7 @@ const CHANGELOG_HTML = `<!DOCTYPE html>
 <h3>Added</h3>
 <ul>
 <li>RelayShield Order Screening approved and published on the Shopify App Store (<a href="https://apps.shopify.com/relayshield-order-screening">apps.shopify.com/relayshield-order-screening</a>). $29/month, 100 free screenings to try.</li>
-<li>Every order is checked against live threat intel (850K+ indicators across 145 monitored Telegram marketplaces, 11M+ citations). High-risk orders are tagged <code>relayshield-high-risk</code>, medium-risk flagged for review with a timeline note. The app never blocks, cancels, or refunds an order, and never calls an order safe.</li>
+<li>Every order is checked against live threat intel (930K+ indicators across 147 monitored Telegram marketplaces, 12.5M citations). High-risk orders are tagged <code>relayshield-high-risk</code>, medium-risk flagged for review with a timeline note. The app never blocks, cancels, or refunds an order, and never calls an order safe.</li>
 <li>Privacy-first: emails SHA-256 hashed, never stored raw, 90-day retention.</li>
 </ul>
 </section>
@@ -1843,7 +1844,7 @@ const CHANGELOG_HTML = `<!DOCTYPE html>
 <p>Changes that span products: the threat-intelligence corpus, the x402 pay-as-you-go APIs, and the shared screening services both products run on.</p>
 <h3>Added</h3>
 <ul>
-<li>Threat-intelligence corpus: 145 monitored Telegram marketplaces, 850K+ indicators, 11M+ citations (live figures, updated 2026-11-24). Both the MCP Proxy Firewall and the Shopify apps screen against this corpus.</li>
+<li>Threat-intelligence corpus: 147 monitored Telegram marketplaces, 930K+ indicators, 12.5M citations, 5,235 ransomware victim records (live figures, updated 2026-11-30). Both the MCP Proxy Firewall and the Shopify apps screen against this corpus.</li>
 <li>x402 pay-as-you-go screening APIs at <code>api.relayshield.net</code>: 39 paid routes, settled through Coinbase CDP and PayAI (counterparty-screen $0.10, pin-check $0.02, and 37 more). Listed on x402List with Payment-ready status.</li>
 <li>Poppy discovery file published at <code>relayshield.net/.well-known/poppy.json</code> (2026-11-17): protocol_version 1.0, OpenAPI and MCP endpoints, discovery-only (no auth block yet).</li>
 <li>Site copy fix, 2026-11-28: relayshield.net copy that still read 144 monitored marketplaces now reads 145 everywhere, matching the live corpus figure.</li>

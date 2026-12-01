@@ -7,7 +7,7 @@
 > The sweep 001, 001b and 002 keywords were also missing from `main` and were ported in the same pull request.
 > The category-drift test and `INTEL_CATEGORIES`, mentioned in Sweep 002, exist only on that branch and are NOT on
 > main; the category list on main is `VALID_CATEGORIES` in `relayshield_intel_classifier.py`. Sweep 003 is at the
-> end of this file. The next sweep is **004**. Earlier sweeps below are unchanged.
+> end of this file. The next sweep is **004**. (Sweep 004 was added 2026-12-01; the next is **005**.) Earlier sweeps below are unchanged.
 
 **Sweep 001 · 2026-08-21**
 
@@ -304,3 +304,101 @@ behaviour and needs its own review: the RansomLook ingest (`ingest_ransomlook_ch
 `relayshield_intel_monitor.py` falls back to the raw category name and a generic severity for any category it has no
 label for (`CATEGORY_LABELS.get(category, category)`), so this is cosmetic there. Not traced: whether the classifier's
 `VALID_CATEGORIES` check changes anything for a channel found by one of these keywords.
+
+---
+
+# Sweep 004 — 2026-12-01 (scheduled run)
+
+**Headline: `crypto` and `sim_swap` were the thinnest categories that the classifier accepts, and every `crypto` keyword
+was a generic phrase. This sweep adds 11 brand-name keywords, 10 of them in those two categories.** Nothing here has
+been verified against Telegram or AWS; this session has neither.
+
+## Coverage before the sweep
+
+Counted from `main` at `5e61c7f`. `SEARCH_KEYWORDS` per category: infostealer 17, android_banking 17, credential_dump 16,
+phaas 15, ransomware 11, hacktivist 9, sim_swap 8, crypto 7, card_shop 7, general 5 (112 total). Seeded
+`MONITORED_CHANNELS` (33): general 15, infostealer 7, credential_dump 4, crypto 4, ransomware 3; phaas and sim_swap still
+zero. `general` was not targeted: it is the lowest-value category and already dominates the seed list.
+
+## A. Shipped as keywords (11)
+
+| Keyword | Category | Source | Why |
+|---|---|---|---|
+| `xinbi guarantee` | crypto | [Elliptic](https://www.elliptic.co/blog/telegram-dark-markets-expand-to-fill-the-gap-left-by-huione-guarantee), [Recorded Future](https://www.recordedfuture.com/research/evolution-of-the-chinese-language), [RUSI](https://rusi.org/explore-our-research/publications/commentary/multi-billion-dollar-guarantee-marketplaces-exploit-stablecoins-scams) | Banned by Telegram May 2025, since rebuilt; reported as the largest surviving Telegram guarantee market |
+| `dabai guarantee` | crypto | [Recorded Future (Insikt)](https://www.recordedfuture.com/research/tajin-group-gurantee-marketplace), [SecurityOnline](https://securityonline.info/dabai-guarantee-chinese-cybercrime-retail-fraud-network/) | Emerged as a major Chinese-language market after Huione; thousands of public and private groups |
+| `inferno drainer` | crypto | [Group-IB](https://www.group-ib.com/blog/inferno-drainer/), [Check Point Research 2025](https://research.checkpoint.com/2025/inferno-drainer-reloaded-deep-dive-into-the-return-of-the-most-sophisticated-crypto-drainer/) | Announced shutdown in 2023, kept operating; historically promoted through a Telegram channel |
+| `lucifer drainer` | crypto | [BleepingComputer (Flare research)](https://www.bleepingcomputer.com/news/security/inside-a-crypto-drainer-how-to-spot-it-before-it-empties-your-wallet/amp/) | ~700 posts Jan 2025 to early 2026; recruits affiliates on Telegram; told users to make new bots after an Aug 2025 bot ban |
+| `angel drainer` | crypto | [PhishDestroy](https://phishdestroy.io/crypto-drainer-networks) | Reseller teardown targeting TRON and Solana. Weakest source of the six |
+| `rublevka team` | crypto | [Recorded Future](https://www.recordedfuture.com/research/rublevka-team-anatomy-russian-crypto-drainer-operation) | Drainer operation run through Telegram bots |
+| `otp boss` | sim_swap | [Cyble](https://cyble.com/blog/cybercriminals-targeting-two-factor-authentication/) | Named OTP-interception service |
+| `pizzaotp` | sim_swap | Cyble, same report | Named OTP-interception service |
+| `pepeotp` | sim_swap | Cyble, same report | Named OTP-interception service |
+| `generaly otp` | sim_swap | [CloudSEK](https://www.cloudsek.com/pt-br/threatintelligence/generaly-otp-bot-setup-for-mfa-bypass-affecting-p2p-services) | Captures OTP, CVV and PIN; targets P2P services |
+| `tajin group` | card_shop | [Recorded Future (Insikt)](https://www.recordedfuture.com/research/tajin-group-gurantee-marketplace) | Guarantee-market vendor running phishing, carding and cash-out. Could equally be `phaas` |
+
+**Deliberately not added:** bare `lucifer`, `angel`, `venom` (common words); `medusa drainer` (collides with the Medusa
+Android family and the Medusa ransomware group); `n0n` (new ransomware brand in [Bitdefender's November 2026
+debrief](https://bitdefender.com/en-us/blog/businessinsights/bitdefender-threat-debrief-november-2026), but four characters
+is too short to search, and Bitdefender judges its victim count inflated); `the gentlemen` spaced (too generic, see C.3);
+`vclub`, `pp24` card shops named by [Outpost24](https://outpost24.com/?p=9767) (too short and generic); `tudou guarantee`
+(closed January 2026); Chinese-script names for Xinbi and Dabai (not confirmed from a source this session could read).
+
+**The OTP-bot sources are old.** Cyble's and Intel 471's naming of these bots dates mostly from 2021 to 2023 and no 2025-26
+report naming a new bank-targeting OTP bot was found. They are added because `sim_swap` has no brand coverage beyond sweep
+003's three, and a keyword that finds nothing will show as zero in `tools/keyword_yield.py` and should then be retired.
+
+## B. Named leads, verification required
+
+| Lead | Category | Basis | Confidence |
+|---|---|---|---|
+| **Tajin Group, `@ttjt`** | card_shop / phaas | Handle published by [SecurityOnline](https://securityonline.info/tajin-group-phishing-network/) citing Recorded Future; usernames bought on Fragment | Medium. Handle is published, not verified live |
+| **Xinbi Guarantee**, **Dabai Guarantee** | crypto | Above | Brand confirmed; current channel handles unverified. **Chinese-language**: same extractor caveat as Darcula (sweep 001) |
+| **Venom Drainer**, **Medusa drainer** | crypto | Named only in passing as brands Lucifer recruits alongside (Flare via BleepingComputer) | Low |
+| **VClub**, **PP24** | card_shop | Listed by Outpost24 in 2025 carding analysis | Low; may be dead |
+
+## C. Structural findings
+
+**1. Telegram's own enforcement is now the dominant force on the collection surface.** Check Point's 2026 report
+([blog](https://blog.checkpoint.com/research/telegrams-crackdown-in-2026-and-why-cyber-criminals-are-still-winning/)) puts
+2025 blocks at 43.5M channels and groups, with 80,000 to 140,000 a day in early 2026. It finds no meaningful migration
+to other platforms; instead operators pre-build backup channels, gate with request-to-join, and write bios falsely claiming
+compliance. **Read for us:** a falling count of reachable monitored channels is expected and is not by itself a collection
+failure; a brand-name keyword is the instrument that survives this; and a "we comply with ToS" bio is not a negative signal
+for the classifier.
+
+**2. Guarantee marketplaces are a category the classifier has no word for.** They are crypto-settled bazaars selling
+laundering, carding, phishing and data in one place, at a scale (Xinbi reported at $21B cumulative by RUSI) larger than any
+single-product channel. They are filed as `crypto` here because that is the nearest valid category. **Recommendation, not
+done in this sweep:** if any of these keywords produces channels, consider a `guarantee_market` (or `fraud_market`) category
+in a separate, reviewed change to the classifier and monitor.
+
+**3. `thegentlemen` (sweep 001b) may never match.** Reporting writes the group as "The Gentlemen", and Qilin plus The
+Gentlemen drove most of the 30% Q3 2026 rise in leak-site listings
+([IT Brief](https://itbrief.co.uk/story/ransomware-leak-site-listings-surge-30-in-quarter)). If `keyword_yield.py` shows zero
+for `thegentlemen`, the likely cause is the missing space rather than absence of channels; a spaced form was not added
+because "the gentlemen" alone is too generic.
+
+**4. The guarantee markets were taken down by the platform once and came back.** Huione and Xinbi were removed in May 2025;
+Xinbi was rebuilt and vendors (Tajin Group) moved between markets. That is the same rotation pattern as sweep 001's finding,
+at marketplace scale, and supports keywords over handles.
+
+## D. Closing the loop on sweep 003
+
+**Unverified.** Whether any sweep 003 keyword (or any earlier one) produced a channel needs `relayshield_intel_channels`
+in AWS account 239677749008, which this scheduled session cannot reach. The founder measures it with `tools/keyword_yield.py`,
+which is on the open pull request 59 and **not yet on `main`**, so `test_keyword_yield.py` could not be run from `main`. It was
+run against this branch's `relayshield_intel_discovery.py` using that pull request's copies of the script and test: it passes,
+and the parser attributes exactly 11 keywords to `sweep 004` and leaves the zh/ko block as baseline. **When pull request 59
+merges, add `"004"` to `SWEEP_ORDER` in `tools/keyword_yield.py` and `assert len(by["sweep 004"]) == 11` to the test.**
+
+Merging this sweep does not deploy it: `relayshield_intel_discovery.py` is not in `deploy_lambdas.yml`'s `LAMBDA_MAP`.
+
+## Scoreboard
+
+| Sweep | Date | Keywords | Channels produced | Result |
+|---|---|---|---|---|
+| 001 | 2026-08-21 | 7 (+3 card shop) | not measured | *pending, needs a founder query* |
+| 001b | 2026-08-22 | 4 | not measured | *pending* |
+| 002 | 2026-08-21 | 13 | not measured | *pending* |
+| 003 | 2026-08-30 | 16 | not measured | *pending* |
+| 004 | 2026-12-01 | 11 | not measured | *pending; not deployed* |

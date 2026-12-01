@@ -31,6 +31,7 @@ import logging
 import os
 import time
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal
 
@@ -51,6 +52,15 @@ API_KEYS_TABLE      = "relayshield_api_keys"
 FROM_EMAIL          = "noreply@relayshield.net"
 TG_SECRET_NAME      = "relayshield/telegram_bot_token"
 ADMIN_CHAT_ID       = int(os.environ.get("ADMIN_CHAT_ID", "1729226804"))
+
+# IOC scan budget (see _aggregate_ioc_stats). 8 parallel segments; the scan may
+# use at most half the remaining time, or all but SCAN_RESERVE_S, whichever is
+# larger. SEND_MIN_REMAINING_S: stop claiming new subscribers below this, so the
+# loop ends cleanly (200, no retries) and a re-invoke only sends to the rest.
+SCAN_SEGMENTS          = 8
+SCAN_RESERVE_S         = 60
+SCAN_DEFAULT_BUDGET_S  = 240
+SEND_MIN_REMAINING_S   = 15
 
 # Threat actor map (mirrors relayshield_api.py)
 THREAT_ACTOR_MAP = {
@@ -145,38 +155,106 @@ def _week_start() -> str:
     return (datetime.now(timezone.utc) - timedelta(days=7)).isoformat()
 
 
-def _aggregate_ioc_stats() -> dict:
-    """Scan recent IOCs for top malware families, source breakdown, total count."""
+def _remaining_s(context) -> float | None:
+    """Seconds of Lambda time left, or None when there is no context (tests, local runs)."""
+    getter = getattr(context, "get_remaining_time_in_millis", None)
+    if not callable(getter):
+        return None
+    try:
+        return getter() / 1000.0
+    except Exception:
+        return None
+
+
+def _scan_budget_s(context) -> float:
+    """How long the IOC scan may run. Never the whole invocation: the ransomware
+    scan, subscriber lookup, SES sends and the Telegram note still have to fit."""
+    left = _remaining_s(context)
+    if left is None:
+        return SCAN_DEFAULT_BUDGET_S
+    return max(left * 0.5, left - SCAN_RESERVE_S)
+
+
+def _scan_segment(client, segment: int, week_ago: str, deadline: float) -> dict:
+    """One parallel-scan segment of the IOC table. Never raises: a segment that
+    throttles or errors is reported as incomplete, with whatever it counted."""
+    malware_counter: Counter = Counter()
+    source_counter:  Counter = Counter()
+    total = 0
+    complete = True
+    kwargs = {
+        "TableName": INTEL_IOCS_TABLE,
+        "FilterExpression": "seen_ts >= :w",
+        "ExpressionAttributeValues": {":w": week_ago},
+        "ProjectionExpression": "malware, channel",
+        "Segment": segment,
+        "TotalSegments": SCAN_SEGMENTS,
+    }
+    try:
+        while True:
+            if time.monotonic() >= deadline:
+                complete = False
+                break
+            resp = client.scan(**kwargs)
+            items = resp.get("Items", [])
+            total += len(items)
+            for item in items:
+                m = (item.get("malware") or "").strip()
+                s = (item.get("channel") or "unknown").strip()
+                if m and m not in ("None", "n/a", ""):
+                    # Split compound tags
+                    for family in m.split(","):
+                        family = family.strip().lower()
+                        if family and family not in ("none", "n/a", "opendir", "elf", "rat",
+                                                      "encoded", "ascii", "sh", "apk"):
+                            malware_counter[family] += 1
+                if s:
+                    source_counter[s] += 1
+            last = resp.get("LastEvaluatedKey")
+            if not last:
+                break
+            kwargs["ExclusiveStartKey"] = last
+    except Exception as exc:  # noqa: BLE001 -- a partial digest beats no digest
+        logger.warning("IOC scan segment %d failed: %s", segment, exc)
+        complete = False
+    return {"total": total, "malware": malware_counter, "sources": source_counter,
+            "complete": complete}
+
+
+def _aggregate_ioc_stats(context=None) -> dict:
+    """Scan recent IOCs for top malware families, source breakdown, total count.
+
+    relayshield_intel_iocs is keyed (ioc_value HASH, seen_ts RANGE) with no index
+    on seen_ts, so "seen in the last 7 days" can only be answered by reading the
+    whole table. That used to run as one sequential scan and, as the table grew
+    past 3 million rows, outran the Lambda timeout: every Monday run failed and
+    was retried twice (2026-11-30). It is now a parallel scan under a time
+    budget. If the budget runs out the result is returned flagged
+    `scan_complete: False` and the email says so, instead of the function timing
+    out and sending nothing. The durable fix is a precomputed weekly counter
+    written at ingest time, which this file cannot do on its own."""
     table    = _dynamodb.Table(INTEL_IOCS_TABLE)
     week_ago = _week_start()
+    deadline = time.monotonic() + _scan_budget_s(context)
+    client   = _dynamodb.meta.client
+
+    with ThreadPoolExecutor(max_workers=SCAN_SEGMENTS) as pool:
+        results = list(pool.map(
+            lambda seg: _scan_segment(client, seg, week_ago, deadline),
+            range(SCAN_SEGMENTS)))
+
     malware_counter: Counter = Counter()
     source_counter:  Counter = Counter()
     total_new = 0
-
-    kwargs = {
-        "FilterExpression": Attr("seen_ts").gte(week_ago),
-        "ProjectionExpression": "malware, channel",
-    }
-    while True:
-        resp  = table.scan(**kwargs)
-        items = resp.get("Items", [])
-        total_new += len(items)
-        for item in items:
-            m = (item.get("malware") or "").strip()
-            s = (item.get("channel") or "unknown").strip()
-            if m and m not in ("None", "n/a", ""):
-                # Split compound tags
-                for family in m.split(","):
-                    family = family.strip().lower()
-                    if family and family not in ("none", "n/a", "opendir", "elf", "rat",
-                                                  "encoded", "ascii", "sh", "apk"):
-                        malware_counter[family] += 1
-            if s:
-                source_counter[s] += 1
-        last = resp.get("LastEvaluatedKey")
-        if not last:
-            break
-        kwargs["ExclusiveStartKey"] = last
+    for r in results:
+        total_new += r["total"]
+        malware_counter.update(r["malware"])
+        source_counter.update(r["sources"])
+    segments_complete = sum(1 for r in results if r["complete"])
+    scan_complete = segments_complete == SCAN_SEGMENTS
+    if not scan_complete:
+        logger.warning("IOC scan incomplete: %d of %d segments finished",
+                       segments_complete, SCAN_SEGMENTS)
 
     top_malware  = malware_counter.most_common(10)
     top_sources  = source_counter.most_common(5)
@@ -188,10 +266,12 @@ def _aggregate_ioc_stats() -> dict:
         total_corpus = 0
 
     return {
-        "total_new_iocs":  total_new,
-        "total_corpus":    total_corpus,
-        "top_malware":     top_malware,
-        "top_sources":     top_sources,
+        "total_new_iocs":    total_new,
+        "total_corpus":      total_corpus,
+        "top_malware":       top_malware,
+        "top_sources":       top_sources,
+        "scan_complete":     scan_complete,
+        "segments_complete": segments_complete,
     }
 
 
@@ -229,7 +309,20 @@ def _aggregate_ransomware_stats() -> dict:
 # Email rendering
 # ---------------------------------------------------------------------------
 
+PARTIAL_NOTE = ("This week's full scan did not finish in time, so the new IOC count is a "
+                "lower bound and the malware table reflects the part that was scanned.")
+
+
+def _new_iocs_label(stats: dict) -> str:
+    """The new-IOC count, with a trailing + when the scan did not finish."""
+    return f"{stats['total_new_iocs']:,}" + ("" if stats.get("scan_complete", True) else "+")
+
+
 def _build_html(stats: dict, ransomware: dict, week_label: str) -> str:
+    partial_html = "" if stats.get("scan_complete", True) else (
+        f"<p style='color:#92400e;background:#fffbeb;border:1px solid #fde68a;"
+        f"border-radius:6px;padding:8px 12px;font-size:0.85rem;margin:0 0 24px'>"
+        f"{PARTIAL_NOTE}</p>")
     malware_rows = "".join(
         f"<tr><td style='padding:6px 12px;border-bottom:1px solid #e5e7eb'>{fam}</td>"
         f"<td style='padding:6px 12px;border-bottom:1px solid #e5e7eb;text-align:right'>{cnt}</td>"
@@ -259,7 +352,7 @@ def _build_html(stats: dict, ransomware: dict, week_label: str) -> str:
     <h2 style="color:#0f1f3d;font-size:1rem;margin:0 0 16px">📊 IOC Corpus</h2>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px">
       <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:16px;text-align:center">
-        <div style="font-size:1.6rem;font-weight:700;color:#15803d">{stats['total_new_iocs']:,}</div>
+        <div style="font-size:1.6rem;font-weight:700;color:#15803d">{_new_iocs_label(stats)}</div>
         <div style="color:#6b7280;font-size:0.85rem">New IOCs this week</div>
       </div>
       <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:16px;text-align:center">
@@ -267,6 +360,7 @@ def _build_html(stats: dict, ransomware: dict, week_label: str) -> str:
         <div style="color:#6b7280;font-size:0.85rem">Total corpus</div>
       </div>
     </div>
+    {partial_html}
 
     <h2 style="color:#0f1f3d;font-size:1rem;margin:0 0 8px">🦠 Top Malware Families</h2>
     <table style="width:100%;border-collapse:collapse;font-size:0.9rem;margin-bottom:24px">
@@ -305,8 +399,9 @@ def _build_text(stats: dict, ransomware: dict, week_label: str) -> str:
     return f"""RelayShield Weekly Threat Intelligence Digest — {week_label}
 
 IOC CORPUS
-  New this week: {stats['total_new_iocs']:,}
+  New this week: {_new_iocs_label(stats)}
   Total corpus: {stats['total_corpus']:,}
+{'  Note: ' + PARTIAL_NOTE if not stats.get('scan_complete', True) else ''}
 
 TOP MALWARE FAMILIES
 {malware_lines or '  None detected this week'}
@@ -379,14 +474,22 @@ def lambda_handler(event, context):
     period = f"{_iso[0]}-W{_iso[1]:02d}"
     subject    = f"RelayShield Weekly TI Digest — {datetime.now(timezone.utc).strftime('%b %d')}"
 
-    stats      = _aggregate_ioc_stats()
+    stats      = _aggregate_ioc_stats(context)
     ransomware = _aggregate_ransomware_stats()
     html       = _build_html(stats, ransomware, week_label)
     text       = _build_text(stats, ransomware, week_label)
 
     subscribers = _get_ti_subscribers()
     sent = 0
+    stopped_early = False
     for sub in subscribers:
+        left = _remaining_s(context)
+        if left is not None and left < SEND_MIN_REMAINING_S:
+            # Out of time. Stop BEFORE claiming a marker, so the unsent
+            # subscribers stay unclaimed and a re-invoke sends only to them.
+            stopped_early = True
+            logger.warning("Digest send stopped early: %.0fs left", left)
+            break
         email = sub.get("developer_email") or sub.get("email", "")
         if email and "@" in email:
             # Idempotency: claim the per-subscriber, per-week marker
@@ -408,17 +511,22 @@ def lambda_handler(event, context):
         f"📊 *MSP Weekly Digest sent*\n\n"
         f"Week: {week_label}\n"
         f"Subscribers notified: {sent}/{len(subscribers)}\n"
-        f"New IOCs this week: {stats['total_new_iocs']:,}\n"
+        f"New IOCs this week: {_new_iocs_label(stats)}\n"
         f"Ransomware victims: {ransomware['new_victims']}\n"
-        f"Top family: {stats['top_malware'][0][0] if stats['top_malware'] else 'none'}\n\n"
-        f"_RelayShield — {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}_"
+        f"Top family: {stats['top_malware'][0][0] if stats['top_malware'] else 'none'}\n"
+        + ("" if stats["scan_complete"] else
+           f"⚠️ IOC scan PARTIAL: {stats['segments_complete']}/{SCAN_SEGMENTS} segments finished\n")
+        + ("⚠️ Send stopped early (out of time), re-invoke to finish the rest\n" if stopped_early else "")
+        + f"\n_RelayShield — {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}_"
     )
     _send_telegram(ADMIN_CHAT_ID, summary)
 
     return {
-        "statusCode":   200,
-        "sent":         sent,
-        "subscribers":  len(subscribers),
-        "new_iocs":     stats["total_new_iocs"],
-        "new_victims":  ransomware["new_victims"],
+        "statusCode":    200,
+        "sent":          sent,
+        "subscribers":   len(subscribers),
+        "new_iocs":      stats["total_new_iocs"],
+        "new_victims":   ransomware["new_victims"],
+        "scan_complete": stats["scan_complete"],
+        "stopped_early": stopped_early,
     }

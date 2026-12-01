@@ -37,6 +37,7 @@ when deciding what to build next — it just becomes an opinion.
 | FD-13 | xAI Grok Build plugin marketplace | Agentic bundle, API | **SUBMITTED 2026-09-08, PR #612** | Open at `xai-org/plugin-marketplace`, from a `RelayShield`-owned fork, pinning `RelayShield/relayshield-plugin`. Socket checks green; `validate` is gated behind a maintainer approving the workflow, which is GitHub's first-time-contributor rule and not a failure. Awaiting review. **Do not push to the branch while it waits**: a push re-arms that approval gate |
 | FD-14 | OpenAI plugin directory (ChatGPT + Codex) | Agentic bundle, API | **LIVE 2026-10-06** (listing "RelayShield Scam Checks" v1.0.0, Security; recorded from Andrew's screenshots, not fetched). Attribution key and description figures still to verify, see CLAUDE.md "WHERE 2026-10-07 LEFT THINGS". Original row: | Added 2026-09-08. Developers can submit apps; the app directory migrated to a **Plugin directory** on 2026-07-09 covering ChatGPT AND Codex. Apps SDK is built on MCP, so `relayshield-mcp` is already the right shape. **Step one PARTLY DONE 2026-09-17** from search results quoting their pages (their docs are egress-blocked, so this is SECONDARY evidence). Two gates nobody had named: OpenAI Platform **identity/business verification is a prerequisite**, and **selling digital goods, subscriptions or in-app services is not yet allowed**, with the documented link-out route scoped to PHYSICAL goods. So a listing is built on the KEYLESS checks or it is a compliance problem -- the Telegram Stars trap with another host's name on it |
 | FD-15 | Hosted HTTP MCP endpoint, onboarded everywhere that takes one | Agentic bundle, API | **NOT STARTED** | Added 2026-09-08. One artefact, three destinations: Grok Bot custom connectors, Smithery (FD-11), and anything else that takes a URL rather than a package. The HF Space already serves MCP over HTTP; this is onboarding, not building |
+| FD-16 | Firewall (`relayshield/relayshield-firewall`) directory checklist, 14 routes | Firewall repo | **IN PROGRESS 2026-12-01: npm checked first, NOT LISTABLE** | Full per-route steps, costs and blockers: the founder's `firewall-front-doors-submission-checklist-2026-11-30.md`. npm: no firewall package exists (all four candidate names 404 on the registry 2026-12-01) and the firewall is Python, so there is nothing to `npm publish`; see the FD-16 section |
 
 ---
 
@@ -980,3 +981,19 @@ problem started.
 **And it needs the watcher from Top 15 item 6 before it is advertised anywhere.**
 Publishing a URL to three directories without knowing when it stops answering is
 the quiet-alarm failure with an audience.
+
+## FD-16 — firewall front doors: the 2026-11-30 checklist, worked in its own order
+
+Added 2026-12-01. Source: the founder's checklist (14 routes, each verified from the site or its docs on 2026-11-30; nothing submitted).
+The checklist's "Before you submit anything" list applies to every route: LICENSE file, GitHub topics, README corpus figures, a
+400x400 PNG logo, the Glama decision, and no "50 free calls, then $49" as an enforced claim.
+
+**npm, checked first, 2026-12-01: NOT LISTABLE, and there is no command that changes that.** Registry check this session:
+`relayshield-firewall`, `relayshield-mcp`, `relayshield-screen` and `@relayshield/firewall` all return 404. PyPI holds
+`relayshield-firewall` 0.3.0 (MIT, Python >= 3.10). This repo has no `package.json` for the firewall (`mcp_proxy/` is Python); the Node
+MCP package here, `relayshield/mcp-server`, is `@relayshield/bankr-mcp`, a different product. Publishing is the listing, so an npm front
+door needs a NEW JavaScript artefact. **Recommendation: a thin launcher package, `npx relayshield-firewall` spawning
+`uvx relayshield-firewall`**, which gives the npm search surface without a second implementation. Costs about one session, and the
+buyer needs Python and uv installed, which the README must say. Needs from the founder before it is built or published: an npm account
+with two-factor, the exact console-script name the PyPI package installs, and the unscoped-versus-`@relayshield` scope decision.
+**Not built.** Nothing is published.

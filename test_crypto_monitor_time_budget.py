@@ -37,6 +37,14 @@ class TimeBudget(unittest.TestCase):
         r, calls = self._run(Ctx(5_000))
         self.assertEqual((r["statusCode"], r["stopped_early"], calls), (200, True, 0))
 
+    def test_import_probe_returns_without_touching_dynamodb_or_scanning(self):
+        m.dynamodb = mock.MagicMock()
+        with mock.patch.object(m, "_scan_solana_tokens") as s:
+            r = m.lambda_handler({"source": "ci.import-probe"}, Ctx(300_000))
+        self.assertEqual(r, {"statusCode": 200, "probe": "ok"})
+        m.dynamodb.Table.assert_not_called()
+        s.assert_not_called()
+
     def test_no_context_never_stops_early(self):
         r, calls = self._run(None)
         self.assertEqual((r["stopped_early"], calls), (False, 3))

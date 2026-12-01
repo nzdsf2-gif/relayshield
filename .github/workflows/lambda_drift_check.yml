@@ -65,6 +65,14 @@ jobs:
             # avoid. Add them to the deployer once this check reports clean.
             ["relayshield_intel_feed.py"]="relayshield-intel-feed"
             ["relayshield_intel_kev.py"]="relayshield-intel-kev"
+            # Added 2026-12-01. Both failed on timeouts (health email 2026-11-30)
+            # and both are in NEITHER map: a fix merged to main reaches neither
+            # function. Watched here FIRST, deliberately, for the reason stated
+            # above. Names are the ones the Lambda health email prints. Read
+            # the first diff (sh tools/handler_drift.sh relayshield_msp_digest.py
+            # and the crypto one) BEFORE adding either to deploy_lambdas.yml.
+            ["relayshield_msp_digest.py"]="relayshield-msp-digest"
+            ["relayshield_crypto_monitor.py"]="relayshield-crypto-monitor"
             # Added 2026-08-29, same story a third time. TODO.md records
             # relayshield-feed-maintainer as "Live on the stream", and its
             # source has been in the repo since TAXII-PAGINATION-2, but it was

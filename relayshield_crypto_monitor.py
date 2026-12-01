@@ -227,6 +227,13 @@ def _scan_infostealer(wallet: dict, push_token: str, telegram_id: str,
 # ── main handler ─────────────────────────────────────────────────────────────
 
 def lambda_handler(event: dict, context) -> dict:
+    # ci.import-probe guard. deploy_lambdas.yml invokes every function it deploys
+    # with {"source": "ci.import-probe"} to prove the module imports. This
+    # handler ignores its event, so without this early return the probe would
+    # run a REAL scan and send real push and Telegram alerts to consumers.
+    if isinstance(event, dict) and event.get("source") == "ci.import-probe":
+        logger.info("ci.import-probe: module imported, returning without scanning")
+        return {"statusCode": 200, "probe": "ok"}
     logger.info("crypto monitor run: %s", datetime.now(timezone.utc).isoformat())
 
     tbl = dynamodb.Table(PUSH_TOKENS_TABLE)

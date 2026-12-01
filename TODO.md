@@ -27,6 +27,7 @@ Context: `docs/security/identity_center_runbook.md` phase 2, `tools/wafr_keys.py
 3. **Ask the founder the Tool's High count per pillar** and whether Milestones holds an earlier snapshot. It read 23, 36, then 35; the jump is unexplained. OPS 2 to OPS 10 still High: ask whether the practices were ticked and each question saved.
 4. **Leftover instance:** candidate is the `tnt_test_provision_001` instance, only after the founder confirms he does not use it; check the health URL and the registry record first, gate the Elastic IP release on `tools/dns_absent.py`. Never touch the other three test tenants.
 5. **`Tests` on `main` is red** (5 straight runs at least). Read the failing file names from the run before anything else.
+6a. **2026-12-01 late:** `main` pushed (5e61c7f). `deploy_lambdas` succeeded for it (crypto-monitor time budget is live; a second run was cancelled). The first manual runs of Compute Protection Check and Data Classification Check both failed at their `Check` step (run ids 46563051010, 46563072953): the AccessDenied-versus-findings split is NOT yet read. The grants were proven by the apply scripts, so findings are likely (the workflows are red by design while any exist). Read both runs' `Check` step output first.
 6. Still dated: Monday 2026-11-30 discovery run result; SEC 2 deletes (P2.4b) on or after 2026-12-03. Alchemy email: closed, ignore.
 
 ### PREVIOUS LIST (superseded) (written 2026-11-29, session close). Every open step of items 1 to 3, in order.

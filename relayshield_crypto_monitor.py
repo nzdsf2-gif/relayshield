@@ -47,6 +47,12 @@ TRUSTED_MINTS = {
 
 SUPPRESS_WINDOW_HOURS = 24
 
+# Stop starting new wallets when this little time is left, so a slow run ends
+# cleanly (return 200, no retries) instead of timing out. Two runs in a week hit
+# the Lambda timeout; a timeout is retried twice and counts as a failed run.
+# Wallets not reached are picked up on the next 6-hourly run.
+MIN_REMAINING_MS = 20_000
+
 
 # ── helpers ──────────────────────────────────────────────────────────────────
 
@@ -234,7 +240,17 @@ def lambda_handler(event: dict, context) -> dict:
 
     logger.info("scanning %d registered devices", len(items))
 
+    def _out_of_time() -> bool:
+        try:
+            return context.get_remaining_time_in_millis() < MIN_REMAINING_MS
+        except Exception:
+            return False  # no context (tests, local runs): never stop early
+
+    stopped_early = False
     for record in items:
+        if _out_of_time():
+            stopped_early = True
+            break
         push_token  = record.get("push_token", "")
         telegram_id = record.get("telegram_id", "")
         rs_api_key  = record.get("user_id", "")   # user_id is the RS api_key value
@@ -249,11 +265,16 @@ def lambda_handler(event: dict, context) -> dict:
                 wallets.append(w)
 
         for wallet in wallets:
+            if _out_of_time():
+                stopped_early = True
+                break
             chain = (wallet.get("chain") or "solana").lower()
             if chain == "solana":
                 _scan_solana_tokens(wallet, push_token, telegram_id)
                 _scan_infostealer(wallet, push_token, telegram_id, rs_api_key)
             # EVM and TON webhook-driven (Alchemy/Helius) — not polled here
 
+    if stopped_early:
+        logger.warning("crypto monitor stopped early: time budget reached, rest next run")
     logger.info("crypto monitor complete")
-    return {"statusCode": 200}
+    return {"statusCode": 200, "stopped_early": stopped_early}

@@ -16,10 +16,9 @@ name: Data Classification Check
 # first dry run and the --apply have been done on the Mac (see the comment on the `on:` block).
 
 on:
-  # SCHEDULE IS OFF ON PURPOSE. Until the first dry run has been read and the findings dealt with, a scheduled run
-  # would be red by design. To enable it, delete the leading '# ' from the next two lines (and keep workflow_dispatch):
-    schedule:
-       - cron: '41 14 * * 1'   # Mondays, 14:41 UTC
+  # Weekly schedule ENABLED 2026-12-01 (read grant applied and proven).
+  schedule:
+    - cron: '41 14 * * 1'   # Mondays, 14:41 UTC
   workflow_dispatch:
 
 jobs:

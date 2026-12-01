@@ -90,6 +90,12 @@ class Pending(unittest.TestCase):
         self.assertTrue(t.rows["newchan"]["active"])
         self.assertEqual(t.rows["newchan"]["category"], "infostealer")
 
+    def test_lock_is_shared_with_the_monitor_and_outlives_both_timeouts(self):
+        # Live carried this since 2026-08-24; main did not, and a deploy from main
+        # would have reverted it and re-opened Telegram's two-IP session revocation.
+        self.assertEqual(d.LOCK_ID, "singleton")
+        self.assertGreaterEqual(d.LOCK_TTL_SECONDS, 620)
+
     def test_import_probe_returns_before_taking_the_lock(self):
         with mock.patch.object(d, "_acquire_lock") as lock:
             r = d.lambda_handler({"source": "ci.import-probe"}, None)

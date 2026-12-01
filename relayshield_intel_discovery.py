@@ -270,6 +270,36 @@ SEARCH_KEYWORDS = [
     ("handala hack team",            "hacktivist"),
     ("conquerors electronic army",   "hacktivist"),
 
+    # --- OSINT sweep 004, 2026-12-01 (intel_channel_recommendations.md) -------
+    # Weighted to the thinnest categories that ARE in VALID_CATEGORIES: crypto
+    # (7 keywords, all generic phrases such as "wallet drainer") and sim_swap
+    # (8). Brand names only, for the same reason as sweeps 001 to 003. Check
+    # Point's 2026 Telegram report: operators pre-build backup channels and gate
+    # with request-to-join, so a handle decays and a brand name does not.
+    #
+    # crypto, Chinese-language guarantee marketplaces. Huione and Xinbi were
+    # banned by Telegram in May 2025; Tudou shut in January 2026; Xinbi was
+    # rebuilt and Dabai emerged (Elliptic, Recorded Future Insikt, RUSI, TRM).
+    # These are laundering/fraud bazaars, closest valid category is crypto.
+    ("xinbi guarantee",              "crypto"),
+    ("dabai guarantee",              "crypto"),
+    # crypto, drainer-as-a-service brands sold and supported via Telegram.
+    # Inferno: Group-IB, Check Point Research 2025. Lucifer: Flare, Jan 2025 to
+    # early 2026. Rublevka Team: Recorded Future. Angel: PhishDestroy reseller
+    # teardown. Bare "lucifer"/"angel" deliberately NOT added (common words).
+    ("inferno drainer",              "crypto"),
+    ("lucifer drainer",              "crypto"),
+    ("angel drainer",                "crypto"),
+    ("rublevka team",                "crypto"),
+    # sim_swap, OTP-interception bot brands (Cyble; CloudSEK for Generaly).
+    ("otp boss",                     "sim_swap"),
+    ("pizzaotp",                     "sim_swap"),
+    ("pepeotp",                      "sim_swap"),
+    ("generaly otp",                 "sim_swap"),
+    # card_shop, Tajin Group: guarantee-market vendor running phishing, carding
+    # and cash-out (Recorded Future Insikt). Could equally be phaas.
+    ("tajin group",                  "card_shop"),
+
     # Chinese + Korean keywords, added 2026-07-24 — same "first pass, not an
     # authoritative slang lexicon" caveat as the RU/PT/ES batch above. Chinese
     # is the stronger addition: a real, documented overseas/diaspora criminal

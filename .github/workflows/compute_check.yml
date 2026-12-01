@@ -17,8 +17,8 @@ name: Compute Protection Check
 on:
   # SCHEDULE IS OFF ON PURPOSE. Until the first dry run has been read and the findings dealt with, a scheduled run
   # would be red by design. To enable it, delete the leading '# ' from the next two lines (and keep workflow_dispatch):
-  # schedule:
-  #   - cron: '53 14 * * 1'   # Mondays, 14:53 UTC
+     schedule:
+     - cron: '53 14 * * 1'   # Mondays, 14:53 UTC
   workflow_dispatch:
 
 jobs:

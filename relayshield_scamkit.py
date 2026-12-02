@@ -816,6 +816,8 @@ APPROVED_FAMILIES = frozenset({
     "iron-man-system",
     "kali365",
     "knightoffice",
+    "goodguys",
+    "phantomvnc",
 })
 
 

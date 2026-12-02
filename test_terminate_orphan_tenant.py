@@ -61,5 +61,44 @@ class Run(unittest.TestCase):
         ec2.release_address.assert_not_called()
 
 
+class Named(unittest.TestCase):
+    def _clients(self, statuses, drop_record=None):
+        ddb, ec2 = mock.MagicMock(), mock.MagicMock()
+        rs = [r for r in rows(statuses) if r["tenant_id"] != drop_record]
+        ddb.scan.return_value = {"Items": rs}
+        ec2.describe_instances.return_value = {"Reservations": [{"Instances": [
+            {"InstanceId": i["id"], "State": {"Name": i["state"]},
+             "Tags": [{"Key": "tenant_id", "Value": "tnt_" + i["id"][-1]}]} for i in INST]}]}
+        ec2.describe_addresses.return_value = {"Addresses": [
+            {"PublicIp": a["ip"], "InstanceId": a["instance"], "AllocationId": a["allocation"]} for a in ADDR]}
+        return ddb, ec2
+
+    def test_named_untracked_instance_is_removed_and_ip_kept_while_dns_resolves(self):
+        ddb, ec2 = self._clients(["active"] * 4, drop_record="tnt_b")
+        rc = t.run(ddb, ec2, lambda: t.ACCOUNT, True, out=lambda *_: None, dns_absent=lambda h: False, only="i-b")
+        self.assertEqual(rc, 1)
+        ec2.terminate_instances.assert_called_once_with(InstanceIds=["i-b"])
+        ec2.release_address.assert_not_called()
+
+    def test_named_untracked_instance_derives_hostname_from_tenant_tag(self):
+        ddb, ec2 = self._clients(["active"] * 4, drop_record="tnt_b")
+        seen = []
+        t.run(ddb, ec2, lambda: t.ACCOUNT, True, out=lambda *_: None, dns_absent=lambda h: seen.append(h) or True, only="i-b")
+        self.assertEqual(seen, ["tnt-b.proxy.relayshield.net"])
+        ec2.release_address.assert_called_once_with(AllocationId="eipalloc-b")
+
+    def test_named_instance_with_an_active_or_provisioning_record_is_refused(self):
+        for status in ("active", "provisioning"):
+            ddb, ec2 = self._clients([status] * 4)
+            rc = t.run(ddb, ec2, lambda: t.ACCOUNT, True, out=lambda *_: None, only="i-b")
+            self.assertEqual(rc, 1)
+            ec2.terminate_instances.assert_not_called()
+
+    def test_unknown_instance_id_is_refused(self):
+        ddb, ec2 = self._clients(["active"] * 4)
+        self.assertEqual(t.run(ddb, ec2, lambda: t.ACCOUNT, True, out=lambda *_: None, only="i-zzz"), 1)
+        ec2.terminate_instances.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()

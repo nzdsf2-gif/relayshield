@@ -98,6 +98,7 @@ class AuditTrail:
                profile_version: int = 0, profile_fallback: bool = False,
                profile_high_risk: bool = False,
                citations: list = None,
+               context: dict = None,
                fingerprint: str = "",
                deciding_link: str = "", deciding_field: str = "",
                delegation_chain: list = None) -> dict:
@@ -130,6 +131,7 @@ class AuditTrail:
                 "profile_fallback": bool(profile_fallback),
                 "profile_high_risk": bool(profile_high_risk),
                 "citations": list(citations or []),
+                "context": context or {},
                 "fingerprint": fingerprint or "",
                 "deciding_link": deciding_link or "",
                 "deciding_field": deciding_field or "",

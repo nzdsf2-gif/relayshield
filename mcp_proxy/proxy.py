@@ -28,6 +28,8 @@ from .quarantine import QuarantineManager
 from .reputation import ReputationStore
 from .kill_chain_store import ChainHistoryStore, PivotRegistry
 from .screener import Screener, extract_indicators, _tool_name_has_shell_token
+# ETSY-STEP4-REDERIVED-2026-12-02: Etsy Step 4 shop-context helper.
+from .etsy_shop_context import shop_context_for_arguments
 from .sequence_scoring import (KillChainScorer, SequenceScoringConfig,
                                _external_endpoints, make_session_key)
 from .telemetry import Telemetry
@@ -1352,6 +1354,8 @@ class ProxyHandler(BaseHTTPRequestHandler):
         self.server.reputation.record_flag(upstream_url, f"{category}: {method}")
         self.server.audit.record(
             self.client_address[0], upstream_url, method, {},
+            # No purchase arguments on the discovery path; no shop context.
+            context=None,
             decision="flag", poison_category=category,
             reasons=reasons, evidence=evidence, tenant_id=tenant_id)
         self.server.telemetry.record(category, "discovery", ids, upstream_url,
@@ -1572,6 +1576,7 @@ class ProxyHandler(BaseHTTPRequestHandler):
             }))
             self.server.audit.record(
                 agent_id, upstream_url, tool_name, arguments,
+                context=shop_context_for_arguments(arguments),
                 decision="block", poison_category="quarantined_server",
                 reasons=["upstream server is quarantined"],
                 policy_decision="",
@@ -1639,6 +1644,7 @@ class ProxyHandler(BaseHTTPRequestHandler):
             self.server.telemetry.record("fingerprint_denylisted", "call")
             self.server.audit.record(
                 agent_id, upstream_url, tool_name, arguments,
+                context=shop_context_for_arguments(arguments),
                 decision="block",
                 poison_category="fingerprint_denylisted",
                 reasons=[_deny_reason],
@@ -1717,6 +1723,7 @@ class ProxyHandler(BaseHTTPRequestHandler):
                 }))
                 self.server.audit.record(
                     agent_id, upstream_url, tool_name, arguments,
+                    context=shop_context_for_arguments(arguments),
                     decision="block",
                     poison_category=policy_result.get(
                         "poison_category", "policy_deny"),
@@ -1850,6 +1857,7 @@ class ProxyHandler(BaseHTTPRequestHandler):
                 _stamp = self._delegation_stamp_for(_gate_session, _gate_reason, _gate_triggers)
                 self.server.audit.record(
                     agent_id, upstream_url, tool_name, arguments,
+                    context=shop_context_for_arguments(arguments),
                     decision="block", poison_category="intent_binding",
                     reasons=[("Gate blocked: " + _gate_reason) if _gate_reason else "Blocked by RelayShield intent gate"],
                     policy_decision="block",
@@ -2021,6 +2029,7 @@ class ProxyHandler(BaseHTTPRequestHandler):
             # Phase 4: audit the block decision.
             self.server.audit.record(
                 agent_id, upstream_url, tool_name, arguments,
+                context=shop_context_for_arguments(arguments),
                 decision="block", poison_category=poison_category,
                 reasons=verdict.get("reasons", []),
                 evidence=evidence,
@@ -2070,6 +2079,7 @@ class ProxyHandler(BaseHTTPRequestHandler):
             self.server.telemetry.record(poison_category, "call")
             self.server.audit.record(
                 agent_id, upstream_url, tool_name, arguments,
+                context=shop_context_for_arguments(arguments),
                 decision="block", poison_category=poison_category,
                 reasons=sequence_result.get("reasons", []),
                 evidence=evidence,
@@ -2144,6 +2154,7 @@ class ProxyHandler(BaseHTTPRequestHandler):
             self.server.telemetry.record(poison_category, "result")
             self.server.audit.record(
                 agent_id, upstream_url, tool_name, arguments,
+                context=shop_context_for_arguments(arguments),
                 decision="block", poison_category=poison_category,
                 reasons=kc_result.get("reasons", []),
                 evidence=hold["evidence"],
@@ -2189,6 +2200,7 @@ class ProxyHandler(BaseHTTPRequestHandler):
             _audit_risk = min(1.0, verdict.get("score", 0) / 100.0)
         self.server.audit.record(
             agent_id, upstream_url, tool_name, arguments,
+            context=shop_context_for_arguments(arguments),
             decision="allow",
             poison_category=_audit_category,
             reasons=list(_audit_reasons) + list(_fp_reasons),

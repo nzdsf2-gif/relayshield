@@ -1112,6 +1112,19 @@ Segment 1 outreach in front of people who would have checked.
 
 ---
 
+## MAPPING A HAND-DEPLOYED LAMBDA INTO THE DEPLOYER: SIX THINGS, IN THIS ORDER. EACH WAS LEARNED THE HARD WAY ON 2026-12-01.
+
+Promoted 2026-12-02. msp-digest, crypto-monitor and intel-discovery were all in NEITHER `deploy_lambdas.yml` NOR the drift check, so "merge to main deploys it" was false for all three, and a session said it was true.
+
+1. **Read the drift first:** `AWS_PROFILE=relayshield sh tools/handler_drift.sh <handler>.py`. Live must show NO live-only (`+`) lines. Discovery's live package carried a hand-deployed lock fix main lacked; deploying main would have reverted it. Reconcile live into main verbatim, pin it with a test, re-run, only then map.
+2. **The handler returns early on `{"source":"ci.import-probe"}`.** The deployer invokes every function it ships with that payload. crypto-monitor and discovery had no guard and would have run for real (consumer alerts, a Telethon pass on the live session).
+3. **Map it in three places in `deploy_lambdas.yml`:** the `paths:` list, the manual-dispatch file list, and `LAMBDA_MAP`. Add it to `lambda_drift_check.yml` too.
+4. **Touch the handler in the same push.** The deployer ships a function only when the PUSH changed its source; mapping in a push that edits only workflow files deploys nothing.
+5. **Grant the probe before the push:** `python3 tools/check_deploy_invoke_policy.py --write`, then `sh tools/apply_deploy_invoke_policy.sh`. Otherwise the code ships and the run goes red on AccessDenied, which reads like a failed deploy.
+6. **The `Tests` gate must be green.** A red gate silently blocks every deploy. On 2026-12-01 it was one stale pin (`test_scamkit_fingerprinting.py` expected 22 approved families, the source had 32). Read the failing file name before assuming the deploy is broken.
+
+**And the shell block that caused two reverts the same day:** a `cd` into a path computed by a command that can print nothing (`mdfind`, `find`, `$(...)`) falls through to the CURRENT directory and every later command runs there. Guard it (`test -f package.json && grep -q '"name": "<pkg>"' package.json` inside an `if`) so a wrong folder changes nothing. Pasted blocks also pick up terminal paste markers (`[200~`, a trailing `~`) when copied from some UIs; a command that fails with a filename ending in `~` is that.
+
 ## WHERE THE CURRENT WORK LIST LIVES — read this before answering "what's next"
 
 **Added 2026-09-01, after a session answered "summarise the Top 10" by reciting the numbered list

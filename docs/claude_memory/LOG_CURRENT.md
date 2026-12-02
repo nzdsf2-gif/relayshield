@@ -317,3 +317,12 @@ The founder completed phase 1 steps 1 to 8 in the previous SEC 2 session and the
 
 * **Done and verified:** invoke grant applied; msp-digest timeout 300 s; msp-digest, crypto-monitor and intel-discovery deployed by `deploy_lambdas.yml` (green); discovery keyword hits now `pending_review`; npm `relayshield-screen` 0.1.0 published (registry read).
 * **Open:** classifier has no schedule (see TODO 2026-12-02); msp-digest fix unproven until Monday 2026-12-07 09:00 UTC; npm source not yet committed to the firewall repo; firewall repo still lacks LICENSE and topics (per the founder's checklist).
+
+## WHERE 2026-12-02 (SESSION CLOSE: CLASSIFIER, TENANT TOOL, FIREWALL REPO, BILL) LEFT THINGS. READ THIS FIRST. Supersedes the entry above where they differ. Exact next steps: `TODO.md`, "NEXT SESSION STARTS HERE (2026-12-03)".
+
+* **Built and pushed, NOT applied by the founder yet:** classifier step after discovery plus its invoke grant (`iam_github_deploy_intel_ops.json`); `tools/classifier_review.py` (read-only); `tools/terminate_orphan_tenant.py` (dry-run default, refuses unless exactly one orphan, keeps the Elastic IP while DNS resolves; 7 tests, real EC2 and DynamoDB request shapes checked with botocore Stubber, mutation caught).
+* **Verified:** msp-digest, crypto-monitor and intel-discovery deployed by `deploy_lambdas.yml` (green); msp-digest timeout 300 s; npm `relayshield-screen` 0.1.0 published and its source committed to the firewall repo (`relayshield-screen-js/`); classifier first run 200 processed, 1 approved, 199 rejected (UNEXPLAINED: noise or over-strict prompt, read the review tool).
+* **Findings:** the classifier existed with NO schedule; the Tests gate had been red on one stale pin, silently blocking every deploy; discovery's live package carried a hand-deployed lock fix that main lacked (reconciled before mapping); the provisioner's `terminate` returns early for an already-terminated record, so it cannot clean an orphaned instance; Glama has never listed the firewall under the org.
+* **Mistakes, mine:** an unguarded `cd "$(dirname ...)"` fell through to the main repo when a search printed nothing, and `npm pkg set` rewrote this repo's `package.json` (reverted); I also said "stop if empty" and the founder had already pushed, so the classifier gap was found after discovery went live (nothing unreviewed went live; new hits simply wait).
+* **Not claimed:** nothing about Glama is verified (unreachable from this container); AWS price figures are remembered list prices; no star count promised.
+

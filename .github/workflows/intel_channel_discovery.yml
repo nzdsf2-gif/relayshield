@@ -16,7 +16,7 @@ jobs:
   discover:
     name: Discover new Telegram threat channels
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
 
     steps:
       - name: Configure AWS credentials
@@ -63,14 +63,15 @@ jobs:
 
           The monthly INTEL discovery Lambda found **${{ steps.invoke.outputs.newly_added }} new channels** that passed accessibility checks.
 
-          They have been written to the \`relayshield_intel_channels\` DynamoDB table with \`active: true\`.
-          The intel monitor will pick them up automatically on its next 6-hour poll — no redeploy needed.
+          Since 2026-12-01 new keyword hits are written to the \`relayshield_intel_channels\` DynamoDB table as
+          \`pending_review\`, \`active: false\`. The OSINT-2 classifier runs straight after this step and activates
+          the ones it approves; the intel monitor picks those up on its next 6-hour poll — no redeploy needed.
 
           ## Review checklist
 
           - [ ] Check the Telegram admin digest for the channel list
-          - [ ] Verify each new channel is relevant (not a honeypot or noise source)
-          - [ ] For any false positives: set \`active: false\` in DynamoDB or comment here
+          - [ ] Check the classify step's counts in this run (approved versus rejected)
+          - [ ] Spot-check approvals for honeypots or noise; set \`active: false\` in DynamoDB or comment here
           - [ ] Update the Tines README if coverage categories changed
           - [ ] Close this issue once reviewed
 
@@ -79,3 +80,27 @@ jobs:
           _Run: ${{ github.run_id }} · ${{ github.event_name }}_
           EOF
           )"
+
+      # Added 2026-12-02. Keyword hits now land in pending_review and the classifier
+      # (relayshield-intel-classifier, Bedrock Haiku) is what activates them; nothing
+      # else schedules it. Runs after the issue step so a classifier failure cannot
+      # stop the issue from opening, and is NOT continue-on-error: a red run here
+      # means new channels are piling up untriaged.
+      - name: Classify pending candidates
+        run: |
+          aws lambda invoke \
+            --function-name relayshield-intel-classifier \
+            --payload '{"limit": 200}' \
+            --cli-binary-format raw-in-base64-out \
+            --cli-read-timeout 600 \
+            /tmp/classifier_response.json >/dev/null
+          echo "=== Classifier response ==="
+          cat /tmp/classifier_response.json
+          python3 - <<'PY'
+          import json, sys
+          d = json.load(open("/tmp/classifier_response.json"))
+          if d.get("statusCode") != 200 or "errorMessage" in d:
+              print("::error::classifier did not complete:", d)
+              sys.exit(1)
+          print(f"processed={d.get('processed')} approved={d.get('approved')} rejected={d.get('rejected')} errors={d.get('errors')}")
+          PY

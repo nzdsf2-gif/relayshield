@@ -4,24 +4,35 @@
     {
       "Sid": "InvokeIntelFunctions",
       "Effect": "Allow",
-      "Action": ["lambda:InvokeFunction"],
+      "Action": [
+        "lambda:InvokeFunction"
+      ],
       "Resource": [
         "arn:aws:lambda:us-east-1:239677749008:function:relayshield-intel-discovery",
         "arn:aws:lambda:us-east-1:239677749008:function:relayshield-intel-feed",
-        "arn:aws:lambda:us-east-1:239677749008:function:relayshield-intel-kev"
+        "arn:aws:lambda:us-east-1:239677749008:function:relayshield-intel-kev",
+        "arn:aws:lambda:us-east-1:239677749008:function:relayshield-intel-classifier"
       ]
     },
     {
       "Sid": "DeployIntelSubstackCode",
       "Effect": "Allow",
-      "Action": ["lambda:UpdateFunctionCode"],
-      "Resource": ["arn:aws:lambda:us-east-1:239677749008:function:relayshield-intel-substack"]
+      "Action": [
+        "lambda:UpdateFunctionCode"
+      ],
+      "Resource": [
+        "arn:aws:lambda:us-east-1:239677749008:function:relayshield-intel-substack"
+      ]
     },
     {
       "Sid": "ReadIntelMonitorLogs",
       "Effect": "Allow",
-      "Action": ["logs:FilterLogEvents"],
-      "Resource": ["arn:aws:logs:us-east-1:239677749008:log-group:/aws/lambda/relayshield-intel-monitor:*"]
+      "Action": [
+        "logs:FilterLogEvents"
+      ],
+      "Resource": [
+        "arn:aws:logs:us-east-1:239677749008:log-group:/aws/lambda/relayshield-intel-monitor:*"
+      ]
     }
   ]
 }

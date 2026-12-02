@@ -57,6 +57,7 @@ on:
       - 'relayshield_intel_kev.py'
       - 'relayshield_msp_digest.py'
       - 'relayshield_crypto_monitor.py'
+      - 'relayshield_intel_discovery.py'
       # Shared module. relayshield_intel_feed.py imports it, so the import walk
       # maps it to relayshield-intel-feed on its own; this entry only makes a
       # change to it trigger the workflow at all.
@@ -173,7 +174,7 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             # Manual trigger — deploy all mapped Lambda files
-            CHANGED="relayshield_breach_monitor.py relayshield_whatsapp_webhook.py relayshield_stripe_webhook.py relayshield_domain_monitor.py relayshield_sim_swap_monitor.py relayshield_api.py relayshield_digest_sender.py relayshield_day3_sender.py relayshield_oauth_watchlist_monitor.py relayshield_monthly_oauth_reminder.py relayshield_quarterly_sweep_sender.py relayshield_telegram_webhook.py relayshield_intel_monitor.py relayshield_alchemy_webhook.py relayshield_approval_monitor.py relayshield_gas_monitor.py relayshield_liquidation_monitor.py relayshield_tgmonthly_digest.py relayshield_stablecoin_monitor.py relayshield_intel_feed.py relayshield_intel_kev.py relayshield_discord_bot.py relayshield_developer_signup.py relayshield_watchlist.py relayshield_watchlist_monitor.py relayshield_bundle_fulfillment.py relayshield_license_service.py relayshield_stripe_license.py relayshield_mcp_http.py relayshield_msp_digest.py relayshield_crypto_monitor.py"
+            CHANGED="relayshield_breach_monitor.py relayshield_whatsapp_webhook.py relayshield_stripe_webhook.py relayshield_domain_monitor.py relayshield_sim_swap_monitor.py relayshield_api.py relayshield_digest_sender.py relayshield_day3_sender.py relayshield_oauth_watchlist_monitor.py relayshield_monthly_oauth_reminder.py relayshield_quarterly_sweep_sender.py relayshield_telegram_webhook.py relayshield_intel_monitor.py relayshield_alchemy_webhook.py relayshield_approval_monitor.py relayshield_gas_monitor.py relayshield_liquidation_monitor.py relayshield_tgmonthly_digest.py relayshield_stablecoin_monitor.py relayshield_intel_feed.py relayshield_intel_kev.py relayshield_discord_bot.py relayshield_developer_signup.py relayshield_watchlist.py relayshield_watchlist_monitor.py relayshield_bundle_fulfillment.py relayshield_license_service.py relayshield_stripe_license.py relayshield_mcp_http.py relayshield_msp_digest.py relayshield_crypto_monitor.py relayshield_intel_discovery.py"
             echo "Manual trigger — deploying all Lambdas"
           else
             # Push trigger — deploy every handler this PUSH changed.
@@ -282,6 +283,11 @@ jobs:
             # hand-deployed). Both handlers return early on ci.import-probe.
             ["relayshield_msp_digest.py"]="relayshield-msp-digest"
             ["relayshield_crypto_monitor.py"]="relayshield-crypto-monitor"
+            # Added 2026-12-02 AFTER handler_drift.sh showed live carries NO content
+            # main lacks (the 2026-08-24 lock fix was reconciled into main first).
+            # Returns early on ci.import-probe. Code only: the Telethon layer and
+            # the 600 s timeout are untouched by update-function-code.
+            ["relayshield_intel_discovery.py"]="relayshield-intel-discovery"
           )
 
           # Resolve a handler's local dependencies from its own imports, rather

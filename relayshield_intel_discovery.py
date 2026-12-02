@@ -702,3 +702,5 @@ def lambda_handler(event, context):
         }
     finally:
         _release_lock()
+
+# Deployed by deploy_lambdas.yml from 2026-12-02 (previously hand-deployed).

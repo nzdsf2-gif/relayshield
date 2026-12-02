@@ -317,4 +317,3 @@ The founder completed phase 1 steps 1 to 8 in the previous SEC 2 session and the
 
 * **Done and verified:** invoke grant applied; msp-digest timeout 300 s; msp-digest, crypto-monitor and intel-discovery deployed by `deploy_lambdas.yml` (green); discovery keyword hits now `pending_review`; npm `relayshield-screen` 0.1.0 published (registry read).
 * **Open:** classifier has no schedule (see TODO 2026-12-02); msp-digest fix unproven until Monday 2026-12-07 09:00 UTC; npm source not yet committed to the firewall repo; firewall repo still lacks LICENSE and topics (per the founder's checklist).
-\n

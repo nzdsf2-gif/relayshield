@@ -2,7 +2,7 @@
 
 RelayShield gives an agent threat-intelligence checks before it acts: screen a link, a crypto wallet or an email, and look up breach exposure. The checks run against RelayShield's own collection from monitored criminal marketplaces, infostealer log dumps and public indicator feeds.
 
-There are two ways to connect. Use Option A unless the user asks for the local server. Option A needs no account, no API key and no install.
+There are two ways to connect. **Option A is the install: use it for any request to install or set up this server, including the plain word "install". Choose Option B only if the user explicitly asks for a local or stdio install.** Option A needs no account, no API key and no package to install.
 
 ## Option A: the free hosted server (no key, no install)
 
@@ -21,9 +21,9 @@ Add this entry to `cline_mcp_settings.json`. Keep `"type": "streamableHttp"` exa
 }
 ```
 
-Tools: `check_link`, `check_wallet` and `check_email` need no key. `check_breach` is limited to partner keys.
+Tools: `check_link` and `check_wallet` need no key. Ask the server for its tool list for the current set.
 
-Check it worked: ask the agent to call `check_link` with `https://example.com`. A clean result with no flags is the expected answer.
+Check it worked: ask the agent to call `check_link` with `https://example.com`. The expected answer is a verdict of `UNKNOWN` with 0 flagged, which means nothing is known against the link. The server never reports a link as safe.
 
 ## Option B: the local server (stdio, paid tools with a key)
 

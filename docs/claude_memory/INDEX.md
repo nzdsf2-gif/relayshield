@@ -71,6 +71,7 @@ LOG_CURRENT.md:341  2026-12-03 (evening): r/pwnhub newsletter feature
 LOG_CURRENT.md:347  2026-12-03 (night): consent given; newsletter link; Cline settings seen
 LOG_CURRENT.md:357  2026-12-03 (late night): Cline gate passed; two findings
 LOG_CURRENT.md:366  2026-12-03 (past midnight): relayshield-screen 0.1.0 is silent through npx
+LOG_CURRENT.md:377  2026-12-03 (small hours): Cline issues read; 0.1.1 verified on the Mac; the Ohey screen result
 archive_01.md:4  THE PAGE IS INSIDE A TEMPLATE LITERAL, SO EVERY BACKSLASH IS EATEN ONCE. THIS SHIPPED A DEAD APP.
 archive_01.md:78  THE MINI APP HAS NO CONSOLE, SO EVERY JS FAILURE LOOKS IDENTICAL. IT REPORTS ITSELF NOW.
 archive_01.md:105  THE THIRD RUNTIME-DEAD DEFECT IN TWO DAYS, AND IT WAS IN THE FIX FOR THE SECOND

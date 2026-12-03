@@ -1,0 +1,18 @@
+diff --git a/skills/relayshield-mcp-proxy-firewall/SKILL.md b/skills/relayshield-mcp-proxy-firewall/SKILL.md
+index 434b9df..36c0062 100644
+--- a/skills/relayshield-mcp-proxy-firewall/SKILL.md
++++ b/skills/relayshield-mcp-proxy-firewall/SKILL.md
+@@ -12,9 +12,10 @@ metadata:
+ Screens a wallet agent's write calls against RelayShield's live
+ threat-intelligence corpus before they reach the wallet. The Firewall sits
+ between the agent and the wallet's MCP server and checks each wallet write
+-tool call, send, swap, bridge, and batched contract calls, against 139
+-monitored Telegram marketplaces, 800K+ indicators, and 10.9M citations,
+-plus the tenant's intent binding, including the known recipients list. A
++tool call, send, swap, bridge, and batched contract calls, against RelayShield's
++threat-intelligence corpus, collected from monitored criminal Telegram
++marketplaces, infostealer log dumps and public indicator feeds, plus the
++tenant's intent binding, including the known recipients list. A
+ call the corpus flags is flagged or blocked at the tool call, before it
+ reaches the wallet. Human approval in the wallet still applies on top of
+ everything here. The Firewall never approves a payment on the human's

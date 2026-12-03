@@ -1,0 +1,61 @@
+diff --git a/relayshield-screen-js/bin/relayshield-screen.js b/relayshield-screen-js/bin/relayshield-screen.js
+index 96efafe..9139e07 100755
+--- a/relayshield-screen-js/bin/relayshield-screen.js
++++ b/relayshield-screen-js/bin/relayshield-screen.js
+@@ -23,6 +23,7 @@
+  * RelayShield Firewall is what enforces server-side.
+  */
+ 
++import { realpathSync } from "node:fs";
+ import { pathToFileURL } from "node:url";
+ import {
+   DEFAULT_ENDPOINT,
+@@ -318,9 +319,17 @@ export async function main(argv = process.argv.slice(2)) {
+ }
+ 
+ // Run as a CLI when executed directly, not when imported.
+-const isMain =
+-  process.argv[1] &&
+-  pathToFileURL(process.argv[1]).href === import.meta.url;
++// npm and npx start the CLI through a symlink in node_modules/.bin, and the
++// module loader resolves that symlink, so the two paths must be compared
++// after realpath or main() never runs and the command exits 0 in silence.
++const isMain = (() => {
++  if (!process.argv[1]) return false;
++  try {
++    return pathToFileURL(realpathSync(process.argv[1])).href === import.meta.url;
++  } catch {
++    return false;
++  }
++})();
+ if (isMain) {
+   main()
+     .then((code) => {
+diff --git a/relayshield-screen-js/test/test-cli.js b/relayshield-screen-js/test/test-cli.js
+index 619bda4..b981649 100644
+--- a/relayshield-screen-js/test/test-cli.js
++++ b/relayshield-screen-js/test/test-cli.js
+@@ -28,6 +28,23 @@ function runCli(args, env = {}) {
+ }
+ 
+ describe("CLI basics", () => {
++  it("prints output when started through a symlink, as npm and npx do", async () => {
++    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rs-link-"));
++    const link = path.join(dir, "relayshield-screen");
++    fs.symlinkSync(BIN, link);
++    const { code, stdout } = await new Promise((resolve, reject) => {
++      const child = spawn(process.execPath, [link, "--version"]);
++      let out = "";
++      child.stdout.on("data", (chunk) => {
++        out += chunk;
++      });
++      child.on("error", reject);
++      child.on("close", (c) => resolve({ code: c, stdout: out }));
++    });
++    assert.equal(code, 0);
++    assert.match(stdout, /^relayshield-screen /);
++  });
++
+   it("--version prints the version and exits 0", async () => {
+     const { code, stdout } = await runCli(["--version"]);
+     assert.equal(code, 0);

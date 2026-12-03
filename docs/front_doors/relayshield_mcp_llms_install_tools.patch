@@ -1,0 +1,13 @@
+diff --git a/llms-install.md b/llms-install.md
+index 9226305..bd09d3e 100644
+--- a/llms-install.md
++++ b/llms-install.md
+@@ -21,7 +21,7 @@ Add this entry to `cline_mcp_settings.json`. Keep `"type": "streamableHttp"` exa
+ }
+ ```
+ 
+-Tools: `check_link` and `check_wallet` need no key. Ask the server for its tool list for the current set.
++Tools: `check_link`, `check_wallet` and `check_email` need no key. `check_breach` is for partner keys: without one it returns setup instructions instead of a result.
+ 
+ Check it worked: ask the agent to call `check_link` with `https://example.com`. The expected answer is a verdict of `UNKNOWN` with 0 flagged, which means nothing is known against the link. The server never reports a link as safe.
+ 

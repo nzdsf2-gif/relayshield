@@ -580,7 +580,6 @@ const HTML = `<!DOCTYPE html>
       <a href="https://github.com/relayshield/relayshield-firewall">GitHub</a>
       <a href="https://infosec.exchange/@relayshieldadmin">Mastodon</a>
       <a href="https://www.linkedin.com/company/112663616/admin/dashboard/">LinkedIn</a>
-      <a href="https://www.facebook.com/profile.php?id=61590625257695">Facebook</a>
       <a href="https://www.promptfrenzy.com/directory" rel="noopener" target="_blank" title="Featured on PromptFrenzy AI Directory"><img src="https://www.promptfrenzy.com/badges/directory-mono-light.svg" alt="Featured on PromptFrenzy AI Directory" width="120" height="24" loading="lazy" /></a>
       <!-- SERVERDEX-BADGE-2026-11-28 -->
       <a href="https://serverdex.io/server/io-github-relayshield-relayshield-firewall?utm_source=badge"><img src="https://serverdex.io/brand/badge.svg" alt="RelayShield Firewall: listed on Serverdex" width="123" height="40" loading="lazy"></a>

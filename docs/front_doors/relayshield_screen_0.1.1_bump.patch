@@ -1,0 +1,98 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 4b22547..49f8bf6 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -22,6 +22,19 @@ Keep a Changelog. Dates are UTC.
+   check did not run. `--exec` runs a shell command only if the gate
+   allows it.
+ 
++
++## 0.1.1 (relayshield-screen) - 2026-12-03
++
++### Fixed
++
++- `relayshield-screen` printed nothing and exited 0 when started through
++  npm or npx, because the "am I the main module" check compared a symlink
++  path with the resolved path. Exit 0 means "screened, no flags found", so
++  a CI step could pass having checked nothing. The paths are now compared
++  after `realpath`, and a test starts the CLI through a symlink.
++- `package.json` now names `relayshield-screen-js` as the repository
++  directory, so the npm page links to the right folder.
++
+ ## 0.1.0 - 2026-11-29
+ 
+ ### Added
+diff --git a/relayshield-screen-js/package-lock.json b/relayshield-screen-js/package-lock.json
+index d68c4c5..9936bb8 100644
+--- a/relayshield-screen-js/package-lock.json
++++ b/relayshield-screen-js/package-lock.json
+@@ -1,12 +1,12 @@
+ {
+   "name": "relayshield-screen",
+-  "version": "0.1.0",
++  "version": "0.1.1",
+   "lockfileVersion": 3,
+   "requires": true,
+   "packages": {
+     "": {
+       "name": "relayshield-screen",
+-      "version": "0.1.0",
++      "version": "0.1.1",
+       "license": "MIT",
+       "bin": {
+         "relayshield-screen": "bin/relayshield-screen.js"
+diff --git a/relayshield-screen-js/package.json b/relayshield-screen-js/package.json
+index fcd1da4..6c76445 100644
+--- a/relayshield-screen-js/package.json
++++ b/relayshield-screen-js/package.json
+@@ -38,11 +38,12 @@
+   "name": "relayshield-screen",
+   "repository": {
+     "type": "git",
+-    "url": "https://github.com/relayshield/relayshield-firewall.git"
++    "url": "https://github.com/relayshield/relayshield-firewall.git",
++    "directory": "relayshield-screen-js"
+   },
+   "scripts": {
+     "test": "node --test"
+   },
+   "type": "module",
+-  "version": "0.1.0"
++  "version": "0.1.1"
+ }
+diff --git a/relayshield-screen-js/src/client.js b/relayshield-screen-js/src/client.js
+index 4d81487..a5a0d88 100644
+--- a/relayshield-screen-js/src/client.js
++++ b/relayshield-screen-js/src/client.js
+@@ -85,7 +85,7 @@ export class MCPClient {
+     token = null,
+     timeout = DEFAULT_TIMEOUT,
+     clientName = "relayshield-screen",
+-    clientVersion = "0.1.0",
++    clientVersion = "0.1.1",
+   } = {}) {
+     this.endpoint = endpoint.replace(/\/+$/, "");
+     this.token = token;
+diff --git a/relayshield-screen-js/src/index.js b/relayshield-screen-js/src/index.js
+index d3c82c4..e97b111 100644
+--- a/relayshield-screen-js/src/index.js
++++ b/relayshield-screen-js/src/index.js
+@@ -36,4 +36,4 @@ export {
+   parseWalletResult,
+ } from "./verdicts.js";
+ 
+-export const VERSION = "0.1.0";
++export const VERSION = "0.1.1";
+diff --git a/relayshield-screen-js/test/test-cli.js b/relayshield-screen-js/test/test-cli.js
+index b981649..cdd8241 100644
+--- a/relayshield-screen-js/test/test-cli.js
++++ b/relayshield-screen-js/test/test-cli.js
+@@ -48,7 +48,7 @@ describe("CLI basics", () => {
+   it("--version prints the version and exits 0", async () => {
+     const { code, stdout } = await runCli(["--version"]);
+     assert.equal(code, 0);
+-    assert.match(stdout, /^relayshield-screen 0\.1\.0/);
++    assert.match(stdout, /^relayshield-screen 0\.1\.1/);
+   });
+ 
+   it("--help prints usage and exits 0", async () => {

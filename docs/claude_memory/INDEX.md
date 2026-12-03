@@ -74,6 +74,7 @@ LOG_CURRENT.md:366  2026-12-03 (past midnight): relayshield-screen 0.1.0 is sile
 LOG_CURRENT.md:377  2026-12-03 (small hours): Cline issues read; 0.1.1 verified on the Mac; the Ohey screen result
 LOG_CURRENT.md:385  2026-12-03 (small hours, later): 0.1.1 published; two open checks
 LOG_CURRENT.md:391  2026-12-03 (small hours, last): 0.1.1 live; Ohey message held; SKILL.md patch; which Space
+LOG_CURRENT.md:398  2026-12-03 (small hours, final): I over-read an agent's tool summary
 archive_01.md:4  THE PAGE IS INSIDE A TEMPLATE LITERAL, SO EVERY BACKSLASH IS EATEN ONCE. THIS SHIPPED A DEAD APP.
 archive_01.md:78  THE MINI APP HAS NO CONSOLE, SO EVERY JS FAILURE LOOKS IDENTICAL. IT REPORTS ITSELF NOW.
 archive_01.md:105  THE THIRD RUNTIME-DEAD DEFECT IN TWO DAYS, AND IT WAS IN THE FIX FOR THE SECOND

@@ -326,3 +326,9 @@ The founder completed phase 1 steps 1 to 8 in the previous SEC 2 session and the
 * **Mistakes, mine:** an unguarded `cd "$(dirname ...)"` fell through to the main repo when a search printed nothing, and `npm pkg set` rewrote this repo's `package.json` (reverted); I also said "stop if empty" and the founder had already pushed, so the classifier gap was found after discovery went live (nothing unreviewed went live; new hits simply wait).
 * **Not claimed:** nothing about Glama is verified (unreachable from this container); AWS price figures are remembered list prices; no star count promised.
 
+
+## 2026-12-03 (later): awesome-mcp-servers PR opened by the founder
+
+* **Done, founder, from the committed tool:** `tools/awesome_add_entry.py` (on branch `claude/happy-sagan-piqgu4`, not on `main`) was streamed from that branch with `git show FETCH_HEAD:...` into a clone of the `relayshield/awesome-mcp-servers` fork; one line added at the top of Security; branch `add-relayshield-mcp`, commit `1ae521a`. PR: https://github.com/punkpeye/awesome-mcp-servers/pull/21583 (open; the repo's bot labelled it `has-emoji`, `has-glama`, `valid-name`).
+* **Open:** the bot asked that the server be evaluated by Glama and show a quality score. Re-read the Glama listing for `relayshield/relayshield-mcp` and confirm a score is shown; nothing else is owed until a maintainer reviews. Do not nudge the PR.
+* **Still on the other branch:** the 2026-12-04 "NEXT SESSION STARTS HERE" block in `TODO.md` lists this as step 2 undone; mark it done when that branch is merged.

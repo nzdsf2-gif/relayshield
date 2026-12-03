@@ -66,6 +66,7 @@ LOG_CURRENT.md:241  2026-12-03 (small hours, later): 0.1.1 published; two open c
 LOG_CURRENT.md:247  2026-12-03 (small hours, last): 0.1.1 live; Ohey message held; SKILL.md patch; which Space
 LOG_CURRENT.md:254  2026-12-03 (small hours, final): I over-read an agent's tool summary
 LOG_CURRENT.md:262  2026-12-03 (final, measured): the live free Space has four tools
+LOG_CURRENT.md:267  WHERE 2026-12-03 (NIGHT SESSION) LEFT THINGS
 archive_01.md:4  THE PAGE IS INSIDE A TEMPLATE LITERAL, SO EVERY BACKSLASH IS EATEN ONCE. THIS SHIPPED A DEAD APP.
 archive_01.md:78  THE MINI APP HAS NO CONSOLE, SO EVERY JS FAILURE LOOKS IDENTICAL. IT REPORTS ITSELF NOW.
 archive_01.md:105  THE THIRD RUNTIME-DEAD DEFECT IN TWO DAYS, AND IT WAS IN THE FIX FOR THE SECOND

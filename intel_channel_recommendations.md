@@ -402,3 +402,95 @@ Merging this sweep does not deploy it: `relayshield_intel_discovery.py` is not i
 | 002 | 2026-08-21 | 13 | not measured | *pending* |
 | 003 | 2026-08-30 | 16 | not measured | *pending* |
 | 004 | 2026-12-01 | 11 | not measured | *pending; not deployed* |
+
+---
+
+# Keyword check 2026-12 — 2026-12-03 (scheduled run)
+
+**Headline: the question "did the sweep keywords produce channels" is not yet answerable, because discovery has not
+run since at least 2026-09-07.** Every GitHub-dispatched invocation of `relayshield-intel-discovery` from 2026-09-07 to
+2026-12-02 (13 scheduled runs plus one manual dispatch) returned `{"statusCode": 200, "skipped": "lock_held"}`, and the
+workflow reported each one as a success. Logs before 2026-09-07 have expired from Actions, so the 2026-08-31 run cannot
+be checked. Source: the job logs of `intel_channel_discovery.yml`, read through the GitHub API this session.
+
+## What that means for the scoreboard
+
+* **Sweep 003 (repo 2026-09-01) and sweep 004 (deployed 2026-12-02, run `46783027904`) have never had a discovery run
+  that got past the lock**, as far as the Actions logs show. Zero rows for them would say nothing about the keywords.
+* **Sweeps 001, 001b and 002** could have had at most the 2026-08-24 run (which failed) and the 2026-08-31 run (logs
+  expired), and only if they were in the hand-deployed package at the time, which cannot be established now: since
+  2026-12-02 the deployed package is `main`, so the deployed-code check in `tools/keyword_yield.py` now reports every
+  keyword as live and no longer tells you what was live in September.
+* **Not ruled out:** an EventBridge rule invoking discovery on its own schedule (the lock comment in
+  `relayshield_intel_discovery.py` records a stale monthly rule doing exactly that in July). If one exists and wins the
+  lock, keyword rows may exist after all. The founder query below settles both points.
+
+**Root cause of the lock: not determined from here.** Discovery shares the `singleton` row in
+`relayshield_intel_monitor_lock` with `relayshield-intel-monitor` (deliberately, since 2026-08-24). Two explanations fit
+fourteen skips in a row: the monitor holds the lock whenever discovery is invoked, or the row is stuck (for example a
+`ttl` stored as a string, which the `#ttl < :now` condition can never pass). `tools/keyword_yield.py --lock` tells them
+apart. No code change to the lock was made; it protects the Telegram session and needs its own reviewed fix once the
+cause is known.
+
+## Changed in this pull request
+
+* `tools/keyword_yield.py` and `test_keyword_yield.py` ported from pull request 59 (which has no merge base with `main`
+  and cannot merge as is), with `"004"` added to `SWEEP_ORDER` and the 11-keyword assertion for sweep 004.
+* New `--lock` mode: reads the lock row and counts, from CloudWatch over 90 days, discovery invocations started versus
+  skipped and monitor runs completed versus skipped. Its AWS calls were checked against the real boto3 models with
+  `botocore.stub.Stubber` in a scratch venv (GetItem and paged FilterLogEvents); the repo test covers the pure parts and
+  asserts the log strings it filters on exist verbatim in both handlers. The yield (Scan) path was not re-stubbed here.
+* `intel_channel_discovery.yml` now fails the job when the Lambda returns `skipped`, so a run that did nothing goes red
+  instead of green. Validated with `test_workflows_parse.py`.
+
+## RansomLook ingest
+
+`grep -n ingest_ransomlook_channels relayshield_intel_discovery.py` on `main` (`612ccf0`): no match. Still not ported;
+the upstream API was not re-read, as there is no code of ours to compare it to.
+
+## Retirement candidates
+
+**None can be retired on evidence, and none should be.** The two-month rule assumes discovery ran for two months; it
+has not run since at least 2026-09-07, so every keyword's clock starts at the first run that gets past the lock. Watch
+list for when it does, from earlier sweeps' own notes: `thegentlemen` (001b; spacing likely never matches), `otp boss`,
+`pizzaotp`, `pepeotp` (004; sources date from 2021 to 2023), `angel drainer` (004; weakest source).
+
+## Founder query
+
+Two read-only commands, in this order (the first decides whether the second means anything). Both are on this pull
+request's branch until it merges; the merge block fetches it. UNVERIFIED: not run against AWS from here (no
+credentials); the AWS calls were checked with Stubber only.
+
+```zsh
+cd ~/dev/relayshield
+git checkout main
+git --no-pager fetch origin claude/vibrant-brown-n8telb
+git stash push --include-untracked -m "pre-merge untracked"
+git -c pull.rebase=false merge --no-edit FETCH_HEAD
+test -x ~/.rsvenv/bin/python || python3 -m venv ~/.rsvenv
+~/.rsvenv/bin/pip install -q boto3
+AWS_PROFILE=relayshield aws --no-cli-pager sts get-caller-identity --query Account --output text
+AWS_PROFILE=relayshield ~/.rsvenv/bin/python tools/keyword_yield.py --lock
+```
+
+EXPECT: `239677749008`, then a "Lock row" block and two count lines. STOP IF: the merge reports a conflict in anything
+other than `docs/claude_memory/LOG_CURRENT.md` or `docs/claude_memory/INDEX.md`; or "Refusing to run: ... account
+620534471984" (the profile was not applied). If "actually ran" is above zero, rows can exist; then:
+
+```zsh
+cd ~/dev/relayshield
+AWS_PROFILE=relayshield ~/.rsvenv/bin/python tools/keyword_yield.py
+```
+
+EXPECT: one block per sweep (001, 001b, 002, 003, 004) with a row count per keyword, and a "Newest keyword-matched row"
+date. A zero for any keyword is only meaningful for weeks in which `--lock` shows discovery actually ran.
+
+## Scoreboard
+
+| Sweep | Date | Keywords | Channels produced | Result |
+|---|---|---|---|---|
+| 001 | 2026-08-21 | 7 (+3 card shop) | pending, founder query | at most 1 discovery run ever reached the keywords (2026-08-31, unverifiable) |
+| 001b | 2026-08-22 | 4 | pending, founder query | as 001 |
+| 002 | 2026-08-21 | 13 | pending, founder query | as 001 |
+| 003 | 2026-08-30 | 16 | pending, founder query | no run past the lock since added, per Actions logs |
+| 004 | 2026-12-01 | 11 | pending, founder query | deployed 2026-12-02; no run past the lock yet |

@@ -303,7 +303,18 @@ const HTML = `<!DOCTYPE html>
         <h3>Order Screening for Shopify</h3>
         <p>Reduce seller chargebacks by identifying buyer fraud. Threat-intel layer for Shopify merchants: screens buyer identity against the RelayShield corpus to flag high-risk orders before fulfillment.</p>
         <div class="links">
-          <a class="btn btn-ghost btn-sm" href="https://api.relayshield.net/developers">$29/mo on the App Store</a>
+          <a class="btn btn-ghost btn-sm" href="https://apps.shopify.com/relayshield-order-screening">$29/mo on the App Store</a>
+        </div>
+        <div class="drill-hint">Click for details &#x25B8;</div>
+      </div>
+      <!-- SHOPIFY-HOLD-CARD-2026-12-03 -->
+      <div class="card" data-drill="shopifyhold">
+        <span class="tag">Live</span>
+        <div class="icon">&#x1F6D2;</div>
+        <h3>Order Screening with High Risk Holds</h3>
+        <p>Everything in Order Screening, plus automatic holds on high-risk orders, device fingerprinting and denylists, so a risky order waits for your review instead of shipping.</p>
+        <div class="links">
+          <a class="btn btn-ghost btn-sm" href="https://apps.shopify.com/relayshield-order-screening">$49/mo on the App Store</a>
         </div>
         <div class="drill-hint">Click for details &#x25B8;</div>
       </div>
@@ -772,7 +783,16 @@ var PRODUCT_DETAILS = {
     body: 'A threat-intel layer for Shopify merchants: screens buyer identity against the RelayShield corpus to flag high-risk orders. Built-in fraud analysis scores the transaction. RelayShield scores the buyer.',
     list: ['Per-order buyer identity screening', 'High-risk order tagging for review before fulfillment', 'Timeline notes on screened orders', 'Free tier: 100 screenings per month'],
     links: [
-      { text: '$29/mo on the App Store', href: 'https://api.relayshield.net/developers', cls: 'btn btn-ghost btn-sm' }
+      { text: '$29/mo on the App Store', href: 'https://apps.shopify.com/relayshield-order-screening', cls: 'btn btn-ghost btn-sm' }
+    ]
+  },
+  shopifyhold: {
+    tag: 'Live', title: 'Order Screening with High Risk Holds',
+    sub: 'Stop risky orders before they ship',
+    body: 'The $49 plan of Order Screening for Shopify. It adds holds for high-risk orders, device fingerprinting and denylists on top of buyer screening against the RelayShield corpus. RelayShield scores the buyer; you decide what happens to a held order.',
+    list: ['Everything in the $29 plan: per-order buyer screening and risk tagging', 'Automatic hold on high-risk orders for your review', 'Device fingerprinting', 'Denylists you control'],
+    links: [
+      { text: '$49/mo on the App Store', href: 'https://apps.shopify.com/relayshield-order-screening', cls: 'btn btn-ghost btn-sm' }
     ]
   },
   chrome: {

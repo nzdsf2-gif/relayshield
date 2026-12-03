@@ -576,6 +576,8 @@ const HTML = `<!DOCTYPE html>
     <div class="foot-links">
       <a href="https://blog.relayshield.net">Blog</a>
       <a href="https://relayshield.net/check">Free scam check</a>
+      <!-- GITHUB-FOOTER-LINK-2026-12-02 -->
+      <a href="https://github.com/relayshield/relayshield-firewall">GitHub</a>
       <a href="https://infosec.exchange/@relayshieldadmin">Mastodon</a>
       <a href="https://www.linkedin.com/company/112663616/admin/dashboard/">LinkedIn</a>
       <a href="https://www.facebook.com/profile.php?id=61590625257695">Facebook</a>
@@ -1856,7 +1858,7 @@ const CHANGELOG_HTML = `<!DOCTYPE html>
 </div>
 
 </div></main>
-<footer><div class="wrap">RelayShield LLC &middot; <a href="/">relayshield.net</a> &middot; <a href="mailto:support@relayshield.net">support@relayshield.net</a></div></footer>
+<footer><div class="wrap">RelayShield LLC &middot; <a href="/">relayshield.net</a> &middot; <a href="https://github.com/relayshield/relayshield-firewall">GitHub</a> &middot; <a href="mailto:support@relayshield.net">support@relayshield.net</a></div></footer>
 <script>
 (function () {
   var btns = document.querySelectorAll('.tab-btn');

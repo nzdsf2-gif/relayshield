@@ -1254,6 +1254,12 @@ branch.** The gate is ZERO High-risk issues in Security, Operational Excellence 
    default run), and enabling must MERGE into the existing environment because `update_function_configuration` replaces all of it.
    Order: merge and let the deploy run, apply the plumbing, then enable. Detail: `LOG_CURRENT.md`, "REL 4".
 
+## BEFORE FILING A SUBMISSION, SEARCH THE TARGET FOR OUR OWN EARLIER ONE. AN AGENT'S SUMMARY OF A SERVER IS NOT A MEASUREMENT.
+
+**2026-12-03.** Two mistakes, one session, both mine. (1) I told the founder to submit to Cline "once" without searching Cline's tracker; his form flagged "3 potential duplicates" and two were our own earlier submissions, one open with the wrong repository URL (the monorepo). Search the target (`gh`-free: `https://api.github.com/search/issues?q=repo:<owner>/<repo>+<name>+is:issue`) BEFORE any directory, marketplace or awesome-list submission, and edit the existing one instead of filing another. (2) I built two "findings" and a doc edit on Cline's chat summary of the free Space's tools. The server itself, asked with `tools/mcp_list_tools.py <url>`, said otherwise. What an agent reports about a server is not what the server sends.
+
+**And the test that missed `relayshield-screen` 0.1.0 printing nothing:** every CLI test started the real file path, never the symlink npm and npx use, so 63 green tests covered an entry point nobody uses. A CLI test starts it the way a user does.
+
 ## Writing conventions
 
 - **No em-dashes** in published copy. Applies to the short syndication versions too.

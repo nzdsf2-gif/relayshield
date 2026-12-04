@@ -1,3 +1,4 @@
+// ETSY-STEPS-4-5-2026-11-29: Step 5 tenant link (2026-11-29). Patched live Mac etsy_oauth.js; original backed up.
 // ETSY-OAUTH-PKCE-2026-11-22
 // RelayShield Etsy app: OAuth 2.0 Authorization Code Grant with PKCE.
 // Connects a seller's Etsy shop to a RelayShield account.
@@ -42,6 +43,7 @@
 // This module is not deployed and the Etsy app is not registered. Nothing
 // here claims the app is live or approved.
 
+import { resolveTenantForCallback, linkShopToTenant } from "./etsy_tenant_link.js";
 export const ETSY_AUTH_URL = "https://www.etsy.com/oauth/connect";
 export const ETSY_TOKEN_URL = "https://api.etsy.com/v3/public/oauth/token";
 export const ETSY_API_BASE = "https://api.etsy.com/v3/application";
@@ -82,6 +84,9 @@ export function readEtsyConfig(env) {
     awsRegion: source.AWS_REGION || DEFAULT_AWS_REGION,
     awsAccessKeyId: source.AWS_ACCESS_KEY_ID,
     awsSecretAccessKey: source.AWS_SECRET_ACCESS_KEY,
+    consoleTenantLookupUrl: source.CONSOLE_TENANT_LOOKUP_URL || null,
+    consoleTenantLookupKey: source.CONSOLE_SERVICE_KEY || null,
+
   };
 }
 
@@ -340,6 +345,9 @@ export function buildTokenRecord(params) {
     etsy_email: params.etsyEmail || null,
     shop_name: params.shopName || null,
     shop_ids: params.shopIds || [params.shopId],
+    tenant_id: params.tenantId || null,
+    tenant_linked_at: params.tenantLinkedAt || null,
+
     access_token: params.tokens.accessToken,
     refresh_token: params.tokens.refreshToken,
     token_type: params.tokens.tokenType,
@@ -748,6 +756,25 @@ export async function handleEtsyCallback(request, env, deps) {
     nowSeconds: now,
   });
   await store.put(shop.shopId, record);
+  // Step 5 (tenant link): resolve the tenant on file for the owner's
+  // email and record the shop-to-tenant mapping on the token record.
+  // A missing tenant link never fails the callback; the hook fails
+  // open later for an unlinked shop.
+  try {
+    const tenantId = await resolveTenantForCallback({
+      accountHint: pending.accountHint,
+      etsyEmail: etsyEmail,
+      config: config,
+      fetchFn: fetchFn,
+      resolver: d.resolveTenantIdByEmail || undefined,
+    });
+    if (tenantId) {
+      await linkShopToTenant({ shopId: shop.shopId, tenantId: tenantId, store: store, nowSeconds: now });
+    }
+  } catch (e) {
+    // Tenant link is best effort; the shop stays connected.
+  }
+
   const body = "<h1>Your Etsy shop is connected</h1>" +
     "<p>Shop connected. Your agent purchases will be screened by the RelayShield Firewall, checked for authorization, and checked against the counterparty screen.</p>" +
     "<p>Next: open the RelayShield console to see the shop and provision the Firewall tenant for the seller's agent.</p>" +

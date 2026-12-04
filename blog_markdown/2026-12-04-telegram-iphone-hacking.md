@@ -1,92 +1,61 @@
-# Telegram iOS hacking blog: channel distribution
+# Telegram warned iPhone users they are being hacked. The attack starts with a link.
 
-Status: DRAFT, not published. Publish the blog post first, verify the canonical slug live in a private window, then distribute. Until the slug is live, use the bot link in place of the blog URL.
+On November 27, Telegram CEO Pavel Durov posted that iPhone users are being hacked "on a massive scale" and that just opening a website could be enough to break into a vulnerable device. Telegram is sending security alerts to iPhone users on older versions of iOS, telling them to install the latest iOS update offered in their phone's Settings.
 
-Canonical (once published): https://blog.relayshield.net/2026-12-04-telegram-iphone-hacking
-Blog title: Telegram warned iPhone users they are being hacked. The attack starts with a link.
-Telegram bot: https://t.me/relayshield_bot
-Crypto Shield Mobile: https://cryptoshieldmobile.relayshield.net/
+That warning deserves attention, and it also deserves precision. Here is what it says, what it does not say, and what actually protects you.
 
-Copy rules for every channel: zero em dashes. Never call a verdict safe. Never claim a 24-72 hour speed advantage. Never say telemetry is anonymous. iOS 27.2.1 was released November 9, 2026, for iPhone 11 and later. Telegram did NOT name a campaign; Coruna, DarkSword, and MoldyRoost are attributed to researchers, not to Telegram. Do not say Telegram named MoldyRoost.
+## What Telegram said, and what it did not say
 
-## 1. Threads (Muse posts)
+Durov's post is short and stark: if your iOS is even slightly outdated, all your data is at risk, and opening a website can be enough to get hacked. Telegram is pushing the alert to users on older iOS versions.
 
-Post 1:
+What Durov did not say matters just as much. He did not say how many iPhones had been hacked, which iOS versions triggered the notice, or whether Telegram tied the warning to a specific campaign. Receiving the alert does not mean Telegram found evidence that your iPhone was hacked. It means your iOS version is old enough that Telegram thinks you should update.
 
-Telegram warned iPhone users they are being hacked, and the attack starts with a link. Just opening a website could be enough. Update iOS from Settings, never from a link, and screen the link before you open it. https://blog.relayshield.net/2026-12-04-telegram-iphone-hacking
+So the warning is not a report of a specific attack with a name and a count. It is a general alarm about a real class of attacks, and the class is worth understanding, because it changes what being careful means.
 
-Hashtags: #iOS #CyberSecurity #Telegram
+## How a website can hack a phone with no download and no second tap
 
-Post 2 (reply to Post 1):
+A browser-based attack does not always need a fake login page or a file download. If a page contains malicious code and the iPhone has the flaws that code targets, the attack can start while the page loads.
 
-What researchers found behind the warning: Coruna, DarkSword, and MoldyRoost campaigns, one linked to 480+ ad domains across 47+ countries. Telegram did not name a campaign. The defense is the same either way: update to iOS 27.2.1, and check any link in @relayshield_bot before you tap it.
+Researchers have documented the kits that do this. Coruna, an iPhone exploit kit, targets iOS 13.0–17.2.1. Google's Threat Intelligence Group documented a separate kit, DarkSword, that used six flaws and targeted iOS 18.4–18.7 in the campaigns researchers studied. These ranges describe known attacks, not the list of devices that received Telegram's warning, and they are a reminder that the vulnerable population is not only people on very old phones.
 
-## 2. Dev.to (Muse posts)
+The kits chain flaws together: one to run code in the browser, others to break past the limits that keep websites away from other apps, and then to reach sensitive data on the phone. The user does not have to install anything. Opening the page is the whole attack.
 
-Full post, same title and body as the blog post. Set the canonical URL to https://blog.relayshield.net/2026-12-04-telegram-iphone-hacking.
+And the page does not have to be somewhere you would knowingly visit. The MoldyRoost campaign, investigated by researchers at Confiant, used online ads to reach people who would not knowingly visit a malicious site. Confiant linked more than 480 advertising domains to the operation and reported targeting across more than 47 countries. The landing page could check the phone's iOS version and load tools suited to it. Once the page opened, a vulnerable iPhone could be compromised without another tap or an app installation. Those figures describe the campaign's reach, not how many iPhones were infected, and Telegram did not name MoldyRoost in its warning. The point is the delivery mechanism: a malicious ad can put the attack page in front of someone who never went looking for it.
 
-Tags (Dev.to allows at most 4): ios, security, telegram, phishing
+## What the attackers are after
 
-## 3. Hugging Face discussion (Muse posts)
+Once a vulnerable phone is compromised, the attackers look for data such as saved passwords, messages, and cryptocurrency wallet recovery phrases. The recovery phrase is the one that should make crypto holders pay attention: a stolen recovery phrase can let someone take control of a wallet without knowing its app password. The wallet app's password does not protect a phrase that was already copied off the phone.
 
-Space: https://huggingface.co/spaces/relayshieldadmin/relayshield-free-mcp/discussions
+That is why this warning lands differently for people who hold crypto on their phones. The phone is not just a messaging device. It is the device that holds the keys.
 
-Title: Telegram warned iPhone users they are being hacked. The attack starts with a link.
+## What to do: update, then check the link before you open it
 
-Body:
+The first step is the one Telegram's alert tells you to take. Open Settings directly on your iPhone, go to General, then Software Update, and install the latest update offered for your model. Apple recorded iOS 27.2.1 as the November 9 update for compatible iPhones, and iOS 18.7.12 that day for the iPhone XS, XS Max, and XR. Install the latest update offered for your model rather than searching for a version named in a post, and turn on Automatic Updates so future fixes install overnight while the phone is charging and connected to Wi-Fi.
 
-Telegram CEO Pavel Durov posted November 27 that iPhone users are being hacked "on a massive scale", and just opening a website could be enough. Telegram is alerting users on older iOS to update.
+Do not follow a download link from a chat message, an ad, or a website to get the update. Open Settings yourself. That is Apple's advice, and it is also the habit that matters beyond this one warning: the update you are offered inside Settings is the real one, and a link that promises one is not.
 
-The practical advice: update iOS from Settings directly, never from a link, and screen any link before you open it. The latest iOS is 27.2.1, released November 9, 2026, for iPhone 11 and later.
+The second step is the habit the attack model demands. If the compromise starts when the page loads, then the decision that matters is the one you make before the page loads. That means checking a link before you open it, not after. A link that arrives in a Telegram chat, a group, an ad, or a message from someone you do not know is exactly the kind of link worth screening first. The same goes for a link that promises an update, a refund, a delivery, or a prize. The urgency in the message is often the attack.
 
-Screen a link free in the RelayShield bot before you tap it: https://t.me/relayshield_bot
+## The RelayShield check: screen the link in Telegram before you tap it
 
-Full post: https://blog.relayshield.net/2026-12-04-telegram-iphone-hacking
+RelayShield monitors 147 Telegram marketplaces, with 930K+ unique indicators and 12.5M citations in its threat-intelligence corpus. The Telegram bot, @relayshield_bot, screens links, wallets, and emails against that corpus before you act on them.
 
-## 4. LinkedIn (Andrew posts)
+Paste a link into the bot before you open it, and it will tell you whether the link carries flags. If it comes back with no flags found, that is what it says: no flags found, not a guarantee. Screening is a check, not a promise. If it comes back flagged, do not open it.
 
-Telegram just warned iPhone users they are being hacked on a massive scale, and just opening a website could be enough.
+The same check applies to the wallet side of this warning. If a message asks you to send crypto to an address, screen the wallet first with the bot, or with Crypto Shield Mobile, before you pay. A recovery phrase that was already stolen cannot be un-stolen, but a payment to a flagged address can still be stopped before it is sent.
 
-The attack starts with a link. The landing page checks your iOS version and loads the tools suited to it. No second tap, no app install. Researchers have tied the campaigns to Coruna, DarkSword, and MoldyRoost, one linked to 480+ advertising domains across 47+ countries. The attackers are after saved passwords, messages, and crypto wallet recovery phrases. A stolen recovery phrase takes the wallet without the app password.
+The free checks are the front door. The hosted Firewall is the full product: the console, the audit trail, and policy enforcement at the tool call. If you run agents that connect to MCP servers, the same screening applies before the agent connects. The launch post explains it: https://blog.relayshield.net/2026-12-02-relayshield-firewall-launch
 
-Two things to do now. Update iOS from Settings directly, never from a link. The latest is iOS 27.2.1, released November 9, 2026. And screen any link before you open it.
+## The takeaway
 
-Read the full post: https://blog.relayshield.net/2026-12-04-telegram-iphone-hacking
-Screen a link free: https://t.me/relayshield_bot
+Telegram's warning is real, and it is general: update your iOS, and treat every link as a decision you make before the page loads, not after. The attack this warning is about does not need you to download anything or tap a second time. It needs you to open the page. So the check has to happen first.
 
-Hashtags: #CyberSecurity #iOS #Telegram #Phishing
+Update in Settings. Screen the link before you tap it. And if a message is pushing you to act fast, that is the moment to slow down.
 
-## 5. Medium (Andrew posts)
+Links:
 
-Use Medium import with the canonical URL set to https://blog.relayshield.net/2026-12-04-telegram-iphone-hacking, so the post points back to the RelayShield blog as canonical.
-
-## 6. Mastodon (Andrew posts)
-
-Telegram warned iPhone users they are being hacked, and the attack starts with a link. Update iOS from Settings, never from a link, and screen the link before you open it. https://blog.relayshield.net/2026-12-04-telegram-iphone-hacking #iOS #CyberSecurity #Telegram
-
-## 7. Discord (Andrew posts)
-
-Telegram warned iPhone users they are being hacked, and the attack starts with a link. Update iOS 27.2.1 from Settings, never from a link, and screen the link first. Blog: https://blog.relayshield.net/2026-12-04-telegram-iphone-hacking Bot: https://t.me/relayshield_bot
-
-## 8. Telegram (Andrew posts)
-
-Channel: @relayshield
-
-Telegram warned iPhone users they are being hacked, and the attack starts with a link. Just opening a website could be enough. Update iOS from Settings, never from a link, and screen any link before you open it. Read the full post: https://blog.relayshield.net/2026-12-04-telegram-iphone-hacking
-
-## 9. Farcaster (Andrew posts)
-
-Telegram warned iPhone users they are being hacked, and the attack starts with a link. Update iOS from Settings, never from a link. https://blog.relayshield.net/2026-12-04-telegram-iphone-hacking
-
-## Do not use
-
-- X/Twitter: suspended since Sep 25, 2026. Excluded from distribution.
-- MCP GitHub Discussions: dead end. API route forbidden, web UI blocked. Do not retry.
-- Hashnode: do not use for RelayShield blog distribution.
-- Product Hunt: earliest relaunch about Jan 18, 2027. Not this post.
-
-## Order of operations
-
-1. Publish the blog post (publish block in the main chat), verify the slug live in a private window.
-2. Threads, Dev.to, Hugging Face (Muse posts).
-3. LinkedIn, Medium, Mastodon, Discord, Telegram, Farcaster (Andrew posts).
+- Telegram bot: https://t.me/relayshield_bot
+- Crypto Shield Mobile: https://cryptoshieldmobile.relayshield.net/
+- RelayShield Firewall launch post: https://blog.relayshield.net/2026-12-02-relayshield-firewall-launch
+- Repo: https://github.com/relayshield/relayshield-firewall
+- Blog: https://blog.relayshield.net

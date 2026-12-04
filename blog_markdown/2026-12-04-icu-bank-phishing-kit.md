@@ -1,10 +1,5 @@
 # 818 Fake Bank Sites, One Kit, and a Text About a Wire Transfer
 
-**Draft for Friday, December 4, 2026. For Andrew's review.**
-**Status: draft only, not published. Do not publish without Andrew's go.**
-
----
-
 A text or email arrives saying your bank spotted unusual wire activity and asking you to confirm or deny a transfer. It looks like a fraud warning. It is the fraud.
 
 Security firm KELA reported this week that a single phishing kit built 818 fake banking websites targeting customers of more than 170 US banks and credit unions. The campaign, which KELA calls "I See You" after the .icu domain ending most of the sites use, was reported by Help Net Security on December 1. Most of the impersonated institutions are regional or community banks and credit unions, the kind with smaller security teams and less capacity to hunt down copycat domains quickly.

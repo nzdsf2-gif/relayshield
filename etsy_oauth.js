@@ -1,3 +1,4 @@
+// ETSY-SHOP-FIX-2026-12-04: shop lookup accepts a single Shop object (2026-12-04). Patched live Mac etsy_oauth.js; original backed up.
 // ETSY-STEPS-4-5-2026-11-29: Step 5 tenant link (2026-11-29). Patched live Mac etsy_oauth.js; original backed up.
 // ETSY-OAUTH-PKCE-2026-11-22
 // RelayShield Etsy app: OAuth 2.0 Authorization Code Grant with PKCE.
@@ -276,8 +277,11 @@ export async function refreshAccessToken(params) {
 // Resolve the seller's shop id. Calls GET /users/{userId}/shops with the
 // x-api-key header (keystring and shared secret separated by a colon) and
 // the Bearer access token. Returns the first shop id, or null when the
-// user has no shops. Throws on an HTTP error so the caller can show a
-// retry-able error. v1 serves one shop per tenant; when a seller has
+// user has no shops. A 404 means the user owns no shop and returns null
+// instead of throwing; other HTTP errors still throw so the caller can
+// show a retry-able error. Etsy returns a single Shop object, not a list
+// wrapper, so a bare shop_id is accepted (a {"count", "results"} list is
+// kept as a fallback). v1 serves one shop per tenant; when a seller has
 // several shops, v1 takes the first and records the full list.
 export async function resolveShopId(params) {
   const userId = extractUserIdFromToken(params.accessToken);
@@ -291,11 +295,20 @@ export async function resolveShopId(params) {
       Authorization: "Bearer " + params.accessToken,
     },
   });
+  if (res.status === 404) return null;
   if (!res.ok) {
     throw new Error("Etsy shop lookup failed: HTTP " + res.status);
   }
   const json = await res.json();
-  const results = json && Array.isArray(json.results) ? json.results : [];
+  // Etsy getShopByOwnerUserId returns a single Shop object, not a list
+  // wrapper: {"shop_id": ..., "shop_name": ...}. Accept that shape first
+  // and keep the {"count", "results"} list shape as a fallback.
+  let results = [];
+  if (json && json.shop_id !== undefined && json.shop_id !== null) {
+    results = [json];
+  } else if (json && Array.isArray(json.results)) {
+    results = json.results;
+  }
   if (results.length === 0) return null;
   return {
     shopId: String(results[0].shop_id),

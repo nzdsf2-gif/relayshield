@@ -89,10 +89,12 @@ def _sign_v4(method, uri, query, headers, payload, access_key, secret_key,
     return auth
 
 
-def _default_http_get(url, headers, body, timeout):
-    """Default transport: urllib POST. Returns (status, body bytes)."""
+def _default_http_get(url, headers, body, timeout, method="POST"):
+    """Default transport: urllib request. Returns (status, body bytes).
+    method is POST for DynamoDB, PUT for the IMDSv2 token, GET for
+    IMDSv2 metadata."""
     req = urllib.request.Request(url, data=body, headers=headers,
-                                 method="POST")
+                                 method=method)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return resp.status, resp.read()
@@ -102,9 +104,15 @@ def _default_http_get(url, headers, body, timeout):
         return 0, b""
 
 
-def _http_get(url, headers=None, body=None, timeout=5.0, http_get=None):
+def _http_get(url, headers=None, body=None, timeout=5.0, http_get=None,
+              method="POST"):
     fn = http_get or _default_http_get
-    return fn(url, headers or {}, body, timeout)
+    try:
+        return fn(url, headers or {}, body, timeout, method)
+    except TypeError:
+        # Injectable test doubles that take only (url, headers, body,
+        # timeout) still work; the method is ignored for them.
+        return fn(url, headers or {}, body, timeout)
 
 
 def _env_credentials():
@@ -121,11 +129,13 @@ def _env_credentials():
 
 
 def _imds_credentials(http_get=None):
-    """Instance-role credentials via IMDSv2. Returns a creds dict or None."""
+    """Instance-role credentials via IMDSv2. Returns a creds dict or None.
+    IMDSv2 needs PUT for the session token and GET for the metadata
+    paths; a POST to either returns 405, so the method is explicit."""
     token_status, token_body = _http_get(
         _METADATA_BASE + "/api/token",
         {"X-aws-ec2-metadata-token-ttl-seconds": "60"},
-        b"", _METADATA_TIMEOUT, http_get)
+        b"", _METADATA_TIMEOUT, http_get, method="PUT")
     if token_status != 200 or not token_body:
         return None
     token = token_body.decode("utf-8", "replace").strip()
@@ -134,7 +144,7 @@ def _imds_credentials(http_get=None):
     headers = {"X-aws-ec2-metadata-token": token}
     role_status, role_body = _http_get(
         _METADATA_BASE + "/meta-data/iam/security-credentials/",
-        headers, None, _METADATA_TIMEOUT, http_get)
+        headers, None, _METADATA_TIMEOUT, http_get, method="GET")
     if role_status != 200 or not role_body:
         return None
     role = role_body.decode("utf-8", "replace").strip().splitlines()
@@ -143,7 +153,7 @@ def _imds_credentials(http_get=None):
     cred_status, cred_body = _http_get(
         _METADATA_BASE + "/meta-data/iam/security-credentials/"
         + role[0].strip(),
-        headers, None, _METADATA_TIMEOUT, http_get)
+        headers, None, _METADATA_TIMEOUT, http_get, method="GET")
     if cred_status != 200 or not cred_body:
         return None
     try:

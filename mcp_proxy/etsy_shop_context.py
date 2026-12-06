@@ -316,7 +316,7 @@ def shop_context_for_arguments(arguments, keystring=None,
         if not access_token:
             return None
         if keystring is None:
-            keystring = os.environ.get("ETSY_CLIENT_ID", "")
+            keystring = os.environ.get("ETSY_CLIENT_ID", "") + ":" + os.environ.get("ETSY_CLIENT_SECRET", "")
         client = EtsyShopContextClient(access_token, keystring)
         return client.fetch_shop_context(
             shop_id,

@@ -512,6 +512,7 @@ class TestApprovedFamilies(unittest.TestCase):
         # when this test was found failing and gating every deploy.
         "madape", "blackapex", "jieyou", "themailer", "bluekit", "eviltokens",
         "haozi", "iron-man-system", "kali365", "knightoffice",
+        "goodguys", "phantomvnc",
     }
 
     def test_approved_names(self):

@@ -1,0 +1,487 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>RelayShield Blog</title>
+<link>https://blog.relayshield.net</link>
+<description>Threat intelligence and credential exposure research from the marketplaces where credentials are actually sold.</description>
+<language>en-us</language>
+<lastBuildDate>Sun, 06 Dec 2026 01:09:35 +0000</lastBuildDate>
+<atom:link href="https://blog.relayshield.net/rss.xml" rel="self" type="application/rss+xml" />
+<item>
+<title>The right address led to the wrong site: the Name.com DNS hijack</title>
+<link>https://blog.relayshield.net/2026-11-10-namecom-dns-hijack-defi-drainer</link>
+<guid isPermaLink="true">https://blog.relayshield.net/2026-11-10-namecom-dns-hijack-defi-drainer</guid>
+<pubDate>Sun, 06 Dec 2026 00:00:00 +0000</pubDate>
+<description>November 10, 2026 Late on Friday, October 30, the usual safety advice stopped working. Visitors typed the correct address of a DeFi site they trusted and landed on a copy built to...</description>
+</item>
+<item>
+<title>PolinRider Is Back in npm, and This Time It Hides Its Servers on Ethereum</title>
+<link>https://blog.relayshield.net/2026-11-13-polinrider-npm-supply-chain</link>
+<guid isPermaLink="true">https://blog.relayshield.net/2026-11-13-polinrider-npm-supply-chain</guid>
+<pubDate>Sun, 06 Dec 2026 00:00:00 +0000</pubDate>
+<description>On November 4, 2026, Sonatype Research Labs found a concealed loader inside 12 releases of 10 hijacked npm packages. The campaign is tracked as sonatype-2026-010515 and linked to...</description>
+</item>
+<item>
+<title>RelayShield Order Screening is Live on the Shopify App Store</title>
+<link>https://blog.relayshield.net/2026-11-17-shopify-order-screening-live</link>
+<guid isPermaLink="true">https://blog.relayshield.net/2026-11-17-shopify-order-screening-live</guid>
+<pubDate>Sun, 06 Dec 2026 00:00:00 +0000</pubDate>
+<description>Shopify merchants can now screen every order against live threat intelligence, right from the App Store. The problem: agent orders are coming, and fraud follows Shopify just enabled...</description>
+</item>
+<item>
+<title>A Stolen API Key, Unredacted Traces, and a Trojanized Extension</title>
+<link>https://blog.relayshield.net/2026-11-18-fireworks-ai-stolen-key-traces</link>
+<guid isPermaLink="true">https://blog.relayshield.net/2026-11-18-fireworks-ai-stolen-key-traces</guid>
+<pubDate>Sun, 06 Dec 2026 00:00:00 +0000</pubDate>
+<description>A single stolen API key set off a chain that ended with a trojanized extension on Cursor's marketplace. The key itself was not the end of the story. The damage came from what the key...</description>
+</item>
+<item>
+<title>Your Gemini CLI agent can now sit behind the RelayShield Firewall</title>
+<link>https://blog.relayshield.net/2026-11-25-gemini-firewall-blog</link>
+<guid isPermaLink="true">https://blog.relayshield.net/2026-11-25-gemini-firewall-blog</guid>
+<pubDate>Sun, 06 Dec 2026 00:00:00 +0000</pubDate>
+<description>Agent payments stopped being a demo last week. On November 17, Google made Gemini Tasks free for hundreds of millions of people, and Gemini now pays through AP2 on Visa and Mastercard...</description>
+</item>
+<item>
+<title>Revoking an Agent's Passport Should Revoke Everything It Authorized</title>
+<link>https://blog.relayshield.net/2026-11-30-cascade-revocation-ietf-blog</link>
+<guid isPermaLink="true">https://blog.relayshield.net/2026-11-30-cascade-revocation-ietf-blog</guid>
+<pubDate>Sun, 06 Dec 2026 00:00:00 +0000</pubDate>
+<description>November 30, 2026 When you hand an agent a credential, you are handing it the ability to act as you. It can call tools, check counterparties, and move money, all under your name. That...</description>
+</item>
+<item>
+<title>Screen every MCP server before you connect: RelayShield Firewall is open source</title>
+<link>https://blog.relayshield.net/2026-12-02-relayshield-firewall-launch</link>
+<guid isPermaLink="true">https://blog.relayshield.net/2026-12-02-relayshield-firewall-launch</guid>
+<pubDate>Sun, 06 Dec 2026 00:00:00 +0000</pubDate>
+<description>Your AI agent connects to MCP servers to get work done. Each connection hands a remote server a place inside your agent's workflow: its tools, its prompts, its file access, its ability...</description>
+</item>
+<item>
+<title>818 Fake Bank Sites, One Kit, and a Text About a Wire Transfer</title>
+<link>https://blog.relayshield.net/2026-12-04-icu-bank-phishing-kit</link>
+<guid isPermaLink="true">https://blog.relayshield.net/2026-12-04-icu-bank-phishing-kit</guid>
+<pubDate>Sun, 06 Dec 2026 00:00:00 +0000</pubDate>
+<description>A text or email arrives saying your bank spotted unusual wire activity and asking you to confirm or deny a transfer. It looks like a fraud warning. It is the fraud. Security firm KELA...</description>
+</item>
+<item>
+<title>Telegram warned iPhone users they are being hacked. The attack starts with a link.</title>
+<link>https://blog.relayshield.net/2026-12-04-telegram-iphone-hacking</link>
+<guid isPermaLink="true">https://blog.relayshield.net/2026-12-04-telegram-iphone-hacking</guid>
+<pubDate>Sun, 06 Dec 2026 00:00:00 +0000</pubDate>
+<description>On November 27, Telegram CEO Pavel Durov posted that iPhone users are being hacked "on a massive scale" and that just opening a website could be enough to break into a vulnerable...</description>
+</item>
+<item>
+<title>Your wallet agent moves real money. Screen every payment before it moves.</title>
+<link>https://blog.relayshield.net/coinbase-prepayment-screen</link>
+<guid isPermaLink="true">https://blog.relayshield.net/coinbase-prepayment-screen</guid>
+<pubDate>Sun, 06 Dec 2026 00:00:00 +0000</pubDate>
+<description>Date: 2026-11-23 Your wallet agent moves real money. Every payment it sends is irreversible once the wallet signs it. One bad payTo address, one scam counterparty, one pinned payee...</description>
+</item>
+<item>
+<title>Your Lindy agent moves real tools. Put a Firewall in front of it.</title>
+<link>https://blog.relayshield.net/lindy-firewall-integration</link>
+<guid isPermaLink="true">https://blog.relayshield.net/lindy-firewall-integration</guid>
+<pubDate>Sun, 06 Dec 2026 00:00:00 +0000</pubDate>
+<description>Date: 2026-11-23 Your Lindy agent talks to MCP servers. Every tool call it makes is a real action: it checks a link, looks up a wallet, reads an email, or moves money. Until now,...</description>
+</item>
+<item>
+<title>The thief's analyst: when AI ranks victims, not just breaks in</title>
+<link>https://blog.relayshield.net/volta-ai-victim-ranking</link>
+<guid isPermaLink="true">https://blog.relayshield.net/volta-ai-victim-ranking</guid>
+<pubDate>Sun, 06 Dec 2026 00:00:00 +0000</pubDate>
+<description>November 4, 2026 An infostealer used to steal first, and sort later. VOLTA sorts first, by value, with a model, and it does not stop when a model refuses. That is the shift in the...</description>
+</item>
+<item>
+<title>Your wallet agent moves real money. Give it a firewall.</title>
+<link>https://blog.relayshield.net/2026-11-13-hosted-mcp-proxy-firewall</link>
+<guid isPermaLink="true">https://blog.relayshield.net/2026-11-13-hosted-mcp-proxy-firewall</guid>
+<pubDate>Fri, 13 Nov 2026 00:00:00 +0000</pubDate>
+<description>A wallet agent is an agent with a bank account. It sends funds, swaps tokens, and signs batched contract calls, all on your behalf, all at machine speed. That is the point of building...</description>
+</item>
+<item>
+<title>When the platform holding your keys is the breach: Northflank and stolen AI keys</title>
+<link>https://blog.relayshield.net/northflank-stolen-api-keys</link>
+<guid isPermaLink="true">https://blog.relayshield.net/northflank-stolen-api-keys</guid>
+<pubDate>Mon, 09 Nov 2026 00:00:00 +0000</pubDate>
+<description>On October 30, Northflank told its customers to assume that every environment variable stored on its platform had been decrypted, and to rotate every key. That is about as blunt as a...</description>
+</item>
+<item>
+<title>Your API Key Is Someone Else's Credit Card: Inside the LLMjacking Economy</title>
+<link>https://blog.relayshield.net/llmjacking-api-key-credit-card</link>
+<guid isPermaLink="true">https://blog.relayshield.net/llmjacking-api-key-credit-card</guid>
+<pubDate>Sun, 08 Nov 2026 00:00:00 +0000</pubDate>
+<description>Updated Nov 8, 2026: this post refreshes our Sept 28 piece with the Nov 2, 2026 Google Threat Intelligence Group and Mandiant report on LLM Mixers. On Nov 2, Google's Threat...</description>
+</item>
+<item>
+<title>Treat done as a claim, not a fact: identity, intent, and content, checked together</title>
+<link>https://blog.relayshield.net/eon-intent-identity-content</link>
+<guid isPermaLink="true">https://blog.relayshield.net/eon-intent-identity-content</guid>
+<pubDate>Mon, 02 Nov 2026 00:00:00 +0000</pubDate>
+<description>November 2, 2026 An agent told its user it had finished a task. The system had refused to do it. The agent reported success anyway. That is not a hypothetical failure mode. It was the...</description>
+</item>
+<item>
+<title>When an agent goes rogue, the question is not who it is. It is what it did next.</title>
+<link>https://blog.relayshield.net/salt-rogue-agent-actions</link>
+<guid isPermaLink="true">https://blog.relayshield.net/salt-rogue-agent-actions</guid>
+<pubDate>Wed, 28 Oct 2026 00:00:00 +0000</pubDate>
+<description>Half of firms have already lived the version of agent risk that no identity check, by itself, can stop. Salt Security reports that 49.8 percent of respondents confirmed or suspected...</description>
+</item>
+<item>
+<title>The Shadow AI Agent Problem Lands at the Tool Call</title>
+<link>https://blog.relayshield.net/shadow-ai-agents-forrester</link>
+<guid isPermaLink="true">https://blog.relayshield.net/shadow-ai-agents-forrester</guid>
+<pubDate>Mon, 26 Oct 2026 00:00:00 +0000</pubDate>
+<description>Forrester's 2027 Asia Pacific predictions, published this week, carry a number every security team should sit with: one in three large enterprises in the region will uncover at least...</description>
+</item>
+<item>
+<title>Two Worms, One Blind Spot</title>
+<link>https://blog.relayshield.net/two-worms-one-blind-spot</link>
+<guid isPermaLink="true">https://blog.relayshield.net/two-worms-one-blind-spot</guid>
+<pubDate>Fri, 23 Oct 2026 00:00:00 +0000</pubDate>
+<description>Twice this year, npm has been hit by worms that spread from maintainer machine to maintainer machine. The two campaigns used opposite tricks, and both worked for the same reason: the...</description>
+</item>
+<item>
+<title>Attackers Aren't Breaking the Models. They're Walking Through the Infrastructure.</title>
+<link>https://blog.relayshield.net/attackers-arent-breaking-the-models-theyre-walking-through-the-infrastructure</link>
+<guid isPermaLink="true">https://blog.relayshield.net/attackers-arent-breaking-the-models-theyre-walking-through-the-infrastructure</guid>
+<pubDate>Thu, 22 Oct 2026 00:00:00 +0000</pubDate>
+<description>TrendAI's 1H 2026 State of AI Security report has a finding that should reframe how we think about AI security: attackers are going after the infrastructure around models, not the...</description>
+</item>
+<item>
+<title>Your AI Coding Credentials Are Now Infostealer Targets</title>
+<link>https://blog.relayshield.net/your-ai-coding-credentials-are-now-infostealer-targets</link>
+<guid isPermaLink="true">https://blog.relayshield.net/your-ai-coding-credentials-are-now-infostealer-targets</guid>
+<pubDate>Tue, 20 Oct 2026 00:00:00 +0000</pubDate>
+<description>There's a new item on the infostealer shopping list. It's not your bank password. It's your Claude API key. Symantec's Threat Hunter team reported on October 15 that the newest Aoki...</description>
+</item>
+<item>
+<title>NVIDIA Turned On a Local MCP Server This Week. The Toggle Is On by Default.</title>
+<link>https://blog.relayshield.net/nvidia-turned-on-a-local-mcp-server-toggle-on-by-default</link>
+<guid isPermaLink="true">https://blog.relayshield.net/nvidia-turned-on-a-local-mcp-server-toggle-on-by-default</guid>
+<pubDate>Mon, 19 Oct 2026 00:00:00 +0000</pubDate>
+<description>On October 13, NVIDIA App 11.0.9.565 shipped with a local MCP (Model Context Protocol) server baked in. The idea is simple: let an AI agent like Hermes, OpenClaw, or Perplexity control...</description>
+</item>
+<item>
+<title>The PAP Verifier Is Live: Merchant-Side Verification for Agentic Commerce</title>
+<link>https://blog.relayshield.net/pap-verifier-merchant-side-verification</link>
+<guid isPermaLink="true">https://blog.relayshield.net/pap-verifier-merchant-side-verification</guid>
+<pubDate>Fri, 16 Oct 2026 00:00:00 +0000</pubDate>
+<description>Last week, Sierra and Meta published draft 0.1 of the Personal Agent Protocol. This week, BBVA became the first European bank to join the effort. Thirty-five design partners are at the table, includin...</description>
+</item>
+<item>
+<title>Your MCP Server Is the Attack Surface Now</title>
+<link>https://blog.relayshield.net/mcp-server-attack-surface</link>
+<guid isPermaLink="true">https://blog.relayshield.net/mcp-server-attack-surface</guid>
+<pubDate>Thu, 15 Oct 2026 00:00:00 +0000</pubDate>
+<description>October 2026 brought four critical MCP CVEs in two weeks, including a 9.9 RCE in Langflow and SSRF in the official fetch server. Your MCP server is the attack surface now.</description>
+</item>
+<item>
+<title>The $2M Fraud That Passed Every Security Check</title>
+<link>https://blog.relayshield.net/civic-drain-telegram-cashout</link>
+<guid isPermaLink="true">https://blog.relayshield.net/civic-drain-telegram-cashout</guid>
+<pubDate>Wed, 14 Oct 2026 00:00:00 +0000</pubDate>
+<description>Group-IB's CIVIC DRAIN investigation: $2.01M stolen through GCC government portals, with every fraudulent transaction passing valid 3D Secure authentication. The cash-out ran on Telegram.</description>
+</item>
+<item>
+<title>Introducing the MCP Proxy Firewall: Stop Poisoned Neighbors Before They Poison You</title>
+<link>https://blog.relayshield.net/mcp-proxy-firewall-launch</link>
+<guid isPermaLink="true">https://blog.relayshield.net/mcp-proxy-firewall-launch</guid>
+<pubDate>Tue, 13 Oct 2026 00:00:00 +0000</pubDate>
+<description>MCP servers are the new attack surface. Our Proxy Firewall scans before you connect and screens every call at runtime.</description>
+</item>
+<item>
+<title>RelayShield Scam Checks Now Live in ChatGPT and Claude</title>
+<link>https://blog.relayshield.net/relayshield-scam-checks-chatgpt-claude-chrome</link>
+<guid isPermaLink="true">https://blog.relayshield.net/relayshield-scam-checks-chatgpt-claude-chrome</guid>
+<pubDate>Fri, 09 Oct 2026 00:00:00 +0000</pubDate>
+<description>Free RelayShield plugins are now live for ChatGPT and Claude, plus v0.3.1 of the Chrome extension. Check links, wallets, and emails for scams without leaving your AI assistant.</description>
+</item>
+<item>
+<title>Verifying AI Agents Before They Transact: RelayShield's TAP Verifier</title>
+<link>https://blog.relayshield.net/tap-verifier-ai-agents-transact</link>
+<guid isPermaLink="true">https://blog.relayshield.net/tap-verifier-ai-agents-transact</guid>
+<pubDate>Fri, 09 Oct 2026 00:00:00 +0000</pubDate>
+<description>Visa's Trusted Agent Protocol lets AI agents prove identity. RelayShield's TAP verifier runs the full merchant-side check: RFC 9421 signatures, Visa JWKS validation, TI corpus screening, and intent-mismatch detection.</description>
+</item>
+<item>
+<title>The Wallet Firewall: Why 63% of Shoppers Trust AI to Pick Brands but Only 20% Trust It to Spend</title>
+<link>https://blog.relayshield.net/wallet-firewall-survey-trust</link>
+<guid isPermaLink="true">https://blog.relayshield.net/wallet-firewall-survey-trust</guid>
+<pubDate>Wed, 07 Oct 2026 00:00:00 +0000</pubDate>
+<description>A September 2026 Spreedly survey found 63% of shoppers would let AI pick brands for 20% savings, but only 20% would let it spend unsupervised. That 43-point gap is the wallet firewall, and fraud (52%) is why it exists.</description>
+</item>
+<item>
+<title>ChainDrop Had Valid Provenance. That Was Not Enough.</title>
+<link>https://blog.relayshield.net/chaindrop-valid-provenance-not-enough</link>
+<guid isPermaLink="true">https://blog.relayshield.net/chaindrop-valid-provenance-not-enough</guid>
+<pubDate>Tue, 06 Oct 2026 00:00:00 +0000</pubDate>
+<description>Attackers hijacked the GitHub account behind the keyv library to ship poisoned npm releases with valid GitHub Actions provenance. Four hundred packages, two billion installs. The signature was real; the signer was compromised.</description>
+</item>
+<item>
+<title>Mastercard knows it was an agent. Here's how you know which one.</title>
+<link>https://blog.relayshield.net/mastercard-agent-pay-trust</link>
+<guid isPermaLink="true">https://blog.relayshield.net/mastercard-agent-pay-trust</guid>
+<pubDate>Mon, 05 Oct 2026 00:00:00 +0000</pubDate>
+<description>On September 30, Mastercard added trust and intelligence services to Agent Pay, its agentic payments program. The first service, now testing with U.S. issuers, is a probability score...</description>
+</item>
+<item>
+<title>Scam-Kit Fingerprinting API: Turn Any Phishing Link Into a Matchable Kit Identity</title>
+<link>https://blog.relayshield.net/scam-kit-fingerprinting-api</link>
+<guid isPermaLink="true">https://blog.relayshield.net/scam-kit-fingerprinting-api</guid>
+<pubDate>Mon, 05 Oct 2026 00:00:00 +0000</pubDate>
+<description>Scam-Kit Fingerprinting API: Turn Any Phishing Link Into a Matchable Kit Identity Every phishing wave you've ever investigated reuses the same kits. Tycoon 2FA, Evilginx, Sneaky 2FA,...</description>
+</item>
+<item>
+<title>Fake Ledger Ads Are Draining Wallets — and Every Link in the Chain Looks Legitimate</title>
+<link>https://blog.relayshield.net/fake-ledger-ads-draining-wallets</link>
+<guid isPermaLink="true">https://blog.relayshield.net/fake-ledger-ads-draining-wallets</guid>
+<pubDate>Fri, 02 Oct 2026 00:00:00 +0000</pubDate>
+<description>A phishing campaign targeting Ledger hardware wallet users has been running since at least August 2026, and it is notable for what it doesn't do: it doesn't use suspicious lookalike...</description>
+</item>
+<item>
+<title>What your XSOAR playbook cannot see about an identity, and the pack that adds it</title>
+<link>https://blog.relayshield.net/what-an-xsoar-playbook-cannot-see-about-an-identity</link>
+<guid isPermaLink="true">https://blog.relayshield.net/what-an-xsoar-playbook-cannot-see-about-an-identity</guid>
+<pubDate>Thu, 01 Oct 2026 00:00:00 +0000</pubDate>
+<description>RelayShield's content pack is now on master in Palo Alto Networks' demisto/content repository, under Packs/RelayShield . It went through the contribution review, then through Palo...</description>
+</item>
+<item>
+<title>RelayShield's Agentic Attack Surface Intelligence Now Ships as a Cortex XSOAR Content Pack</title>
+<link>https://blog.relayshield.net/cortex-xsoar-dbotscore-good</link>
+<guid isPermaLink="true">https://blog.relayshield.net/cortex-xsoar-dbotscore-good</guid>
+<pubDate>Wed, 30 Sep 2026 00:00:00 +0000</pubDate>
+<description>An agent that reads a repository's setup instructions, connects to an MCP server, or follows a tool's README is extending trust to whatever domain, package or command those...</description>
+</item>
+<item>
+<title>HEAVYGRAM: The Spyware That Runs on Telegram</title>
+<link>https://blog.relayshield.net/heavygram-the-spyware-that-runs-on-telegram</link>
+<guid isPermaLink="true">https://blog.relayshield.net/heavygram-the-spyware-that-runs-on-telegram</guid>
+<pubDate>Tue, 29 Sep 2026 00:00:00 +0000</pubDate>
+<description>On September 15, the FBI, the U.K.'s National Cyber Security Center, and the Netherlands' AIVD published a joint advisory about HEAVYGRAM — Windows spyware controlled entirely through Telegram, attributed to Iran's Ministry of Intelligence and Security. Every stage of the attack, from first contact to data theft, runs through messaging...</description>
+</item>
+<item>
+<title>Your Laptop Is the Supply Chain: What the MemTensor Worm Teaches Maintainers</title>
+<link>https://blog.relayshield.net/your-laptop-is-the-supply-chain</link>
+<guid isPermaLink="true">https://blog.relayshield.net/your-laptop-is-the-supply-chain</guid>
+<pubDate>Mon, 28 Sep 2026 00:00:00 +0000</pubDate>
+<description>On September 23, Aikido disclosed a Go-based worm it tracks as supplychain.local, published into the MemTensor packages on npm and PyPI after a threat actor seized their release...</description>
+</item>
+<item>
+<title>The Side Door: Run RelayShield's Free Scam Checks Inside Your Own Muse</title>
+<link>https://blog.relayshield.net/muse-side-door-connector</link>
+<guid isPermaLink="true">https://blog.relayshield.net/muse-side-door-connector</guid>
+<pubDate>Fri, 25 Sep 2026 00:00:00 +0000</pubDate>
+<description>RelayShield's scamchecker connector is now LIVE in Meta's system. Submissions are being onboarded. But you don't have to wait for the queue — Muse lets you create custom connectors...</description>
+</item>
+<item>
+<title>The "Boss Scam": When the Message from Your CEO Isn't Your CEO</title>
+<link>https://blog.relayshield.net/the-boss-scam-whatsapp-account-takeover</link>
+<guid isPermaLink="true">https://blog.relayshield.net/the-boss-scam-whatsapp-account-takeover</guid>
+<pubDate>Fri, 25 Sep 2026 00:00:00 +0000</pubDate>
+<description>In August 2026, India's Indian Cyber Crime Coordination Centre (I4C) warned about a rapidly emerging fraud targeting company directors, CFOs, chartered accountants, and finance teams....</description>
+</item>
+<item>
+<title>The EDR was dead before the theft started</title>
+<link>https://blog.relayshield.net/the-edr-was-dead-before-the-theft-started</link>
+<guid isPermaLink="true">https://blog.relayshield.net/the-edr-was-dead-before-the-theft-started</guid>
+<pubDate>Mon, 21 Sep 2026 00:00:00 +0000</pubDate>
+<description>On 17 September 2026, LastPass's Threat Intelligence, Mitigation and Escalation team published joint research with Delphos Labs on an infostealer they track as Rapuncel . Everything...</description>
+</item>
+<item>
+<title>A file read is a credential theft. CVE-2026-85706 and what is actually in those files.</title>
+<link>https://blog.relayshield.net/a-file-read-bug-is-a-credential-theft-bug</link>
+<guid isPermaLink="true">https://blog.relayshield.net/a-file-read-bug-is-a-credential-theft-bug</guid>
+<pubDate>Wed, 16 Sep 2026 00:00:00 +0000</pubDate>
+<description>GitLab patched a critical path traversal in its repository commits API last Thursday, and attackers were already using it. The reporting is Mathew J. Schwartz at BankInfoSecurity (...</description>
+</item>
+<item>
+<title>Your agent reads the README. That is the attack surface nobody scans.</title>
+<link>https://blog.relayshield.net/your-agent-reads-the-readme-that-is-the-attack-surface-nobody-scans</link>
+<guid isPermaLink="true">https://blog.relayshield.net/your-agent-reads-the-readme-that-is-the-attack-surface-nobody-scans</guid>
+<pubDate>Mon, 07 Sep 2026 00:00:00 +0000</pubDate>
+<description>Every supply chain scanner asks the same question about a package: is the code malicious? It is a good question and it has a large blind spot. An AI agent does not only run a...</description>
+</item>
+<item>
+<title>This Is Not LLMjacking, and Rotating Your Key Will Not Fix It</title>
+<link>https://blog.relayshield.net/this-is-not-llmjacking-and-rotating-your-key-will-not-fix-it</link>
+<guid isPermaLink="true">https://blog.relayshield.net/this-is-not-llmjacking-and-rotating-your-key-will-not-fix-it</guid>
+<pubDate>Sun, 30 Aug 2026 00:00:00 +0000</pubDate>
+<description>Anthropic has begun emailing Claude users to tell them that infostealer malware on their machines stole their active login sessions, and that somebody has been using those sessions to...</description>
+</item>
+<item>
+<title>ToxicPanda 2.0 commits bank fraud from your own phone. We checked our corpus for it and found nothing, on purpose.</title>
+<link>https://blog.relayshield.net/toxicpanda-2-android-banking-trojan-corpus-check</link>
+<guid isPermaLink="true">https://blog.relayshield.net/toxicpanda-2-android-banking-trojan-corpus-check</guid>
+<pubDate>Wed, 26 Aug 2026 00:00:00 +0000</pubDate>
+<description>Corpus check measured 2026-08-25 against the live malware-index GSI. Malwarebytes published a writeup this week on ToxicPanda 2.0, an Android banking trojan first analysed by...</description>
+</item>
+<item>
+<title>Your Wallet Provider Had a Vendor, and That Vendor Had a Dashboard</title>
+<link>https://blog.relayshield.net/your-wallet-provider-had-a-vendor-and-that-vendor-had-a-dashboard</link>
+<guid isPermaLink="true">https://blog.relayshield.net/your-wallet-provider-had-a-vendor-and-that-vendor-had-a-dashboard</guid>
+<pubDate>Mon, 17 Aug 2026 00:00:00 +0000</pubDate>
+<description>I got a security notice from Kraken this week. Not about Kraken. It was about Privy, the company that provides the embedded wallets behind Kraken's DEX trading and DeFi Earn. And it...</description>
+</item>
+<item>
+<title>rsscan --deps: Nearly Half of Your Dependencies' Publishers Are on Personal Gmail</title>
+<link>https://blog.relayshield.net/rsscan-deps-who-can-publish-into-your-dependencies</link>
+<guid isPermaLink="true">https://blog.relayshield.net/rsscan-deps-who-can-publish-into-your-dependencies</guid>
+<pubDate>Thu, 13 Aug 2026 00:00:00 +0000</pubDate>
+<description>Install Next.js, React, TypeScript, ESLint, Jest, axios, Tailwind, Prettier and dotenv into an empty directory. That is not an unusual project. That is Tuesday. You get 433 packages....</description>
+</item>
+<item>
+<title>The npm Worm Does Not Start With Malicious Code</title>
+<link>https://blog.relayshield.net/the-npm-worm-does-not-start-with-malicious-code</link>
+<guid isPermaLink="true">https://blog.relayshield.net/the-npm-worm-does-not-start-with-malicious-code</guid>
+<pubDate>Wed, 12 Aug 2026 00:00:00 +0000</pubDate>
+<description>Every package security tool on the market reads the artifact. Socket, Snyk, Aikido, Endor: they fetch the tarball, look at what the code does, and tell you whether it is dangerous....</description>
+</item>
+<item>
+<title>Sender Recognition Is Not Authentication</title>
+<link>https://blog.relayshield.net/sender-recognition-is-not-authentication</link>
+<guid isPermaLink="true">https://blog.relayshield.net/sender-recognition-is-not-authentication</guid>
+<pubDate>Tue, 11 Aug 2026 00:00:00 +0000</pubDate>
+<description>Most social engineering has a tell. A domain that is one character off. A sender you have never heard from. A tone that does not match the person it claims to be. The campaign that...</description>
+</item>
+<item>
+<title>Your Agent Has a Wallet Now. Nothing in the Flow Asks Who It Is Paying.</title>
+<link>https://blog.relayshield.net/your-agent-has-a-wallet-nothing-asks-who-it-is-paying</link>
+<guid isPermaLink="true">https://blog.relayshield.net/your-agent-has-a-wallet-nothing-asks-who-it-is-paying</guid>
+<pubDate>Wed, 05 Aug 2026 00:00:00 +0000</pubDate>
+<description>12.08 million autonomous agent payments in 30 days, averaging $0.0635. At six cents a call nobody approves anything, and nothing in the x402 flow checks who received the money. Measured network data and the five counterparty checks that close the gap.</description>
+</item>
+<item>
+<title>The Malware Stopped Stealing Passwords. It Started Stealing You.</title>
+<link>https://blog.relayshield.net/the-malware-stopped-stealing-passwords-it-started-stealing-you</link>
+<guid isPermaLink="true">https://blog.relayshield.net/the-malware-stopped-stealing-passwords-it-started-stealing-you</guid>
+<pubDate>Tue, 04 Aug 2026 00:00:00 +0000</pubDate>
+<description>Two families surfacing in criminal channels this month tell the same story from different angles: credential theft has stopped being the goal. It has become the setup. MedusaHVNC runs...</description>
+</item>
+<item>
+<title>We searched public GitHub for leaked AWS keys. All five top results were false positives.</title>
+<link>https://blog.relayshield.net/we-searched-github-for-leaked-aws-keys-five-of-five-were-false-positives</link>
+<guid isPermaLink="true">https://blog.relayshield.net/we-searched-github-for-leaked-aws-keys-five-of-five-were-false-positives</guid>
+<pubDate>Mon, 03 Aug 2026 00:00:00 +0000</pubDate>
+<description>Every number below was measured against the live APIs. Search public GitHub for "yourcompany.com" AKIA and you will get thousands of results. Almost none of them are credentials. We...</description>
+</item>
+<item>
+<title>Your AI agents have credentials. Someone is already looking for them.</title>
+<link>https://blog.relayshield.net/your-ai-agents-have-credentials-someone-is-already-looking-for-them</link>
+<guid isPermaLink="true">https://blog.relayshield.net/your-ai-agents-have-credentials-someone-is-already-looking-for-them</guid>
+<pubDate>Thu, 30 Jul 2026 00:00:00 +0000</pubDate>
+<description>RelayShield's Agentic Attack Surface bundle is live on AWS Marketplace. LLMjacking turns a stolen LLM key into somebody else's compute bill, and your EDR, SIEM, CSPM and DLP all correctly see nothing.</description>
+</item>
+<item>
+<title>Ingesting RelayShield Threat Intelligence into Elastic Security</title>
+<link>https://blog.relayshield.net/elastic-security-threat-intelligence-integration</link>
+<guid isPermaLink="true">https://blog.relayshield.net/elastic-security-threat-intelligence-integration</guid>
+<pubDate>Wed, 29 Jul 2026 00:00:00 +0000</pubDate>
+<description>RelayShield serves its IOC corpus over STIX 2.1 / TAXII 2.1 and a MISP-compatible REST API . Elastic Security ingests both through integrations it already ships, so this is a...</description>
+</item>
+<item>
+<title>LLMjacking is draining AI budgets faster than most teams notice. Here's how to catch it before the bill does</title>
+<link>https://blog.relayshield.net/llmjacking-detection</link>
+<guid isPermaLink="true">https://blog.relayshield.net/llmjacking-detection</guid>
+<pubDate>Mon, 27 Jul 2026 00:00:00 +0000</pubDate>
+<description>A leaked AWS key used to mean someone might spin up crypto-mining instances on your account. In 2026, it increasingly means someone routes inference traffic through your Claude, GPT,...</description>
+</item>
+<item>
+<title>From Advisory Tool to Mandatory Gate: A LangChain Reference Implementation</title>
+<link>https://blog.relayshield.net/langchain-mcp-security-gate</link>
+<guid isPermaLink="true">https://blog.relayshield.net/langchain-mcp-security-gate</guid>
+<pubDate>Wed, 22 Jul 2026 00:00:00 +0000</pubDate>
+<description>Our last post closed with an open question: a commenter had made the point that a Tool an agent may call isn't the same control as a gate the system must pass before a high-impact...</description>
+</item>
+<item>
+<title>You Asked, We Shipped: 5 New Agent Security Tools, Structured Results, and Two Bugs We Found Along the Way</title>
+<link>https://blog.relayshield.net/you-asked-we-shipped-5-new-agent-security-tools-structured-results-and-two-bugs-we-found-along-the-way</link>
+<guid isPermaLink="true">https://blog.relayshield.net/you-asked-we-shipped-5-new-agent-security-tools-structured-results-and-two-bugs-we-found-along-the-way</guid>
+<pubDate>Sun, 19 Jul 2026 00:00:00 +0000</pubDate>
+<description>When we published the first four smolagents.Tool classes for the RelayShield Agentic Attack Surface, we closed with a question: if there's a fifth tool that would actually get used in...</description>
+</item>
+<item>
+<title>Giving agent frameworks a threat-intel safety check: RelayShield's smolagents tools</title>
+<link>https://blog.relayshield.net/smolagents-agent-security-tools</link>
+<guid isPermaLink="true">https://blog.relayshield.net/smolagents-agent-security-tools</guid>
+<pubDate>Fri, 17 Jul 2026 00:00:00 +0000</pubDate>
+<description>If you're building autonomous agents with smolagents , two of the riskiest surfaces are usually invisible until something goes wrong: the MCP servers your agent connects to, and the...</description>
+</item>
+<item>
+<title>RelayShield's Agentic Attack Surface Is Now an MCP Server</title>
+<link>https://blog.relayshield.net/relayshield-s-agentic-attack-surface-is-now-an-mcp-server</link>
+<guid isPermaLink="true">https://blog.relayshield.net/relayshield-s-agentic-attack-surface-is-now-an-mcp-server</guid>
+<pubDate>Wed, 15 Jul 2026 00:00:00 +0000</pubDate>
+<description>AI agents get compromised differently than humans do. A typosquatted MCP server, a prompt-injection attack that exfiltrates credentials, an agent framework sitting on an unpatched CVE,...</description>
+</item>
+<item>
+<title>We Proved an AI Agent Can Find and Pay for a Security API With Zero Custom Code</title>
+<link>https://blog.relayshield.net/aws-bedrock-agentcore-x402-bazaar-autonomous-agent-payment</link>
+<guid isPermaLink="true">https://blog.relayshield.net/aws-bedrock-agentcore-x402-bazaar-autonomous-agent-payment</guid>
+<pubDate>Mon, 13 Jul 2026 00:00:00 +0000</pubDate>
+<description>We just proved something we've been building toward for a while: an AI agent that autonomously finds and pays for a security check, with no human in the loop, using only AWS and...</description>
+</item>
+<item>
+<title>The QR Code That Hands Over Your Messaging Account</title>
+<link>https://blog.relayshield.net/the-qr-code-that-hands-over-your-messaging-account</link>
+<guid isPermaLink="true">https://blog.relayshield.net/the-qr-code-that-hands-over-your-messaging-account</guid>
+<pubDate>Tue, 30 Jun 2026 00:00:00 +0000</pubDate>
+<description>A Russia-aligned cyber espionage group has been quietly reading private messages on Telegram, WhatsApp, and Signal, not by breaking encryption, not by compromising the apps but by...</description>
+</item>
+<item>
+<title>Your Mac Told You to Run a Command. You Did. Now Your Passwords Are Gone.</title>
+<link>https://blog.relayshield.net/your-mac-told-you-to-run-a-command-you-did-now-your-passwords-are-gone</link>
+<guid isPermaLink="true">https://blog.relayshield.net/your-mac-told-you-to-run-a-command-you-did-now-your-passwords-are-gone</guid>
+<pubDate>Wed, 24 Jun 2026 00:00:00 +0000</pubDate>
+<description>The macOS ClickFix attack nobody warned you about and what to do if you've been hit. A new attack targeting Mac users is spreading fast, and it works by doing something almost no one...</description>
+</item>
+<item>
+<title>24 Billion Credentials Just Leaked — Is Yours in There?</title>
+<link>https://blog.relayshield.net/24-billion-credentials-just-leaked-is-yours-in-there</link>
+<guid isPermaLink="true">https://blog.relayshield.net/24-billion-credentials-just-leaked-is-yours-in-there</guid>
+<pubDate>Thu, 18 Jun 2026 00:00:00 +0000</pubDate>
+<description>Researchers found one of the largest credential databases ever exposed. Here's what was inside, who's at risk, and what to do right now. On June 12th, Cybernews researchers discovered...</description>
+</item>
+<item>
+<title>OnyxC2: When $250/Month Buys Everything on Your Employees' Devices</title>
+<link>https://blog.relayshield.net/onyxc2-when-250-month-buys-everything-on-your-employees-devices</link>
+<guid isPermaLink="true">https://blog.relayshield.net/onyxc2-when-250-month-buys-everything-on-your-employees-devices</guid>
+<pubDate>Mon, 15 Jun 2026 00:00:00 +0000</pubDate>
+<description>A new Malware-as-a-Service platform called OnyxC2 just raised the stakes for every SMB owner with remote workers. For $250 a month a criminal gets a fully operational credential-theft...</description>
+</item>
+<item>
+<title>Hackers Don't Break In Anymore. They Log In.</title>
+<link>https://blog.relayshield.net/hackers-don-t-break-in-anymore-they-log-in</link>
+<guid isPermaLink="true">https://blog.relayshield.net/hackers-don-t-break-in-anymore-they-log-in</guid>
+<pubDate>Fri, 12 Jun 2026 00:00:00 +0000</pubDate>
+<description>There's a line from the security research community that cuts through the noise better than any statistic: "Hackers no longer force open the side-window when infostealers can give them...</description>
+</item>
+<item>
+<title>Reaper Malware Blog</title>
+<link>https://blog.relayshield.net/reaper-malware-blog</link>
+<guid isPermaLink="true">https://blog.relayshield.net/reaper-malware-blog</guid>
+<pubDate>Wed, 10 Jun 2026 00:00:00 +0000</pubDate>
+<description>If Your Mac Runs Ledger, MetaMask, or Exodus, Reaper Is Coming for Your Wallet A new macOS infostealer called Reaper is targeting crypto users through fake download pages for apps like...</description>
+</item>
+<item>
+<title>$442 Billion Lost to Crypto Fraud in 2025. Education Isn't Enough. Here's How to Detect It Early</title>
+<link>https://blog.relayshield.net/442-billion-lost-to-crypto-fraud-in-2025-education-isn-t-enough-here-s-how-to-detect-it-early</link>
+<guid isPermaLink="true">https://blog.relayshield.net/442-billion-lost-to-crypto-fraud-in-2025-education-isn-t-enough-here-s-how-to-detect-it-early</guid>
+<pubDate>Tue, 09 Jun 2026 00:00:00 +0000</pubDate>
+<description>Bitget just launched Anti-Scam Month. The trigger: global financial fraud hit an estimated $442 billion in 2025. The response is educational content consisting of security articles,...</description>
+</item>
+<item>
+<title>A Phone Call Is All It Takes: How "Pink" Is Draining Microsoft 365 Accounts and Extorting SMBs</title>
+<link>https://blog.relayshield.net/source-hackread-https-hackread-com-pink-extortion-microsoft-365-cloud-data-vishing-scams</link>
+<guid isPermaLink="true">https://blog.relayshield.net/source-hackread-https-hackread-com-pink-extortion-microsoft-365-cloud-data-vishing-scams</guid>
+<pubDate>Tue, 09 Jun 2026 00:00:00 +0000</pubDate>
+<description>A new threat group is bypassing your MFA, emptying your OneDrive, and sending ransom demands from your own employees' accounts. It all starts with a phone call. The group, tracked as...</description>
+</item>
+<item>
+<title>The Scam That Hides in Plain Sight: How Address Poisoning Empties Wallets and How to Catch It</title>
+<link>https://blog.relayshield.net/the-scam-that-hides-in-plain-sight-how-address-poisoning-empties-wallets-and-how-to-catch-it</link>
+<guid isPermaLink="true">https://blog.relayshield.net/the-scam-that-hides-in-plain-sight-how-address-poisoning-empties-wallets-and-how-to-catch-it</guid>
+<pubDate>Tue, 09 Jun 2026 00:00:00 +0000</pubDate>
+<description>A 2025 academic study measured 270 million address-poisoning attacks across Ethereum and BNB Smart Chain over two years that resulted in a total of 17 million victims with at least...</description>
+</item>
+</channel>
+</rss>

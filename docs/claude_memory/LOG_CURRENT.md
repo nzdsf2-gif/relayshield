@@ -326,3 +326,12 @@ The founder completed phase 1 steps 1 to 8 in the previous SEC 2 session and the
 * **Mistakes, mine:** an unguarded `cd "$(dirname ...)"` fell through to the main repo when a search printed nothing, and `npm pkg set` rewrote this repo's `package.json` (reverted); I also said "stop if empty" and the founder had already pushed, so the classifier gap was found after discovery went live (nothing unreviewed went live; new hits simply wait).
 * **Not claimed:** nothing about Glama is verified (unreachable from this container); AWS price figures are remembered list prices; no star count promised.
 
+
+## WHERE 2026-12-06 (VULTR MARKETPLACE ONBOARDING PLAN) LEFT THINGS. READ THIS FIRST. Supersedes the 2026-12-02 close only for the Vultr thread.
+
+* **Built:** `vultr_marketplace_onboarding_plan_2026-12-06.md` (gates 0 to 4, reference-customer plan, copy-review gate, risk table). PLAN ONLY: nothing deployed to Vultr, no credit spent, nothing submitted.
+* **Not read:** the Muse build files (script, test plan, answers, app instructions). Their links expired 2026-12-02 and the host is blocked from this container. The plan therefore reviews the SUMMARY plus this repo, and says so. Next session: the founder re-exports the four files and attaches them; then script review, copy review, and commit under `vultr/`.
+* **Verified in the repo:** pinned commit `770735f` is on `main`; at it the proxy has no license gate (the licensed AWS build does), reads Bearer-gated Caddy exactly like the fleet's Caddyfile in `relayshield_hosted_provision.py`, has `/_rs/health`, fails open on a 5 s screening timeout, telemetry and audit file default off.
+* **Found, to act on:** (1) the adopted policy and the survey answers say a Qcow2 image was built, while the Muse summary says Vultr's flow has none: one is wrong, founder to decide the wording; (2) `vultr-marketplace` is NOT registered in `_SOURCE_BANNERS`, so register it with a test before any readme link goes live; (3) bind-host setting for the proxy (default unchanged) and an optional `domain` variable are the two engineering items before reference customers deploy.
+* **Open and the founder's:** the five questions to the Vultr contact (plan section 4), above all what counts as a reference customer and whether a private build can be deployed by another account; free listing vs paid; the ten candidate reference customers.
+* **Not claimed:** none of Muse's four Vultr doc answers was independently read; the plan price is unread; dates in the plan are estimates.

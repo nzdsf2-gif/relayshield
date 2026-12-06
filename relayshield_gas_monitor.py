@@ -18,6 +18,7 @@ Secrets:
 import json
 import logging
 import urllib.request
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 import boto3
@@ -38,8 +39,11 @@ TELEGRAM_API_BASE   = "https://api.telegram.org/bot{token}/{method}"
 CRYPTO_TIERS = {"crypto-shield", "crypto_shield"}
 
 # Gas thresholds in gwei
-GAS_LOW_THRESHOLD  = 10   # below this → good time to transact
-GAS_HIGH_THRESHOLD = 80   # above this → avoid non-urgent transactions
+GAS_LOW_THRESHOLD  = 5    # below this → good time to transact
+GAS_HIGH_THRESHOLD = 100  # above this → avoid non-urgent transactions
+GAS_LOW_CLEAR      = 20   # low clears only once gas recovers to this (hysteresis)
+GAS_HIGH_CLEAR     = 60   # high clears only once gas falls to this (hysteresis)
+GAS_ALERT_COOLDOWN_HOURS = 6  # do not re-alert the same network within this window
 
 _secret_cache: dict[str, str] = {}
 
@@ -108,14 +112,30 @@ def _get_last_state(network: str) -> str:
         return "normal"
 
 
-def _set_last_state(network: str, state: str) -> None:
+def _set_last_state(network: str, state: str, alerted_at: str | None = None) -> None:
     try:
-        dynamodb.Table(GAS_STATE_TABLE).put_item(Item={
+        item = {
             "network":    network,
             "last_state": state,
-        })
+        }
+        if alerted_at is not None:
+            item["alerted_at"] = alerted_at
+        dynamodb.Table(GAS_STATE_TABLE).put_item(Item=item)
     except Exception as exc:
         logger.error("Gas state write failed: %s", exc)
+
+
+def _gas_in_cooldown(network: str) -> bool:
+    """True if we already sent a gas alert for this network within the cooldown."""
+    try:
+        resp = dynamodb.Table(GAS_STATE_TABLE).get_item(Key={"network": network})
+        last = resp.get("Item", {}).get("alerted_at")
+        if not last:
+            return False
+        age = datetime.now(timezone.utc) - datetime.fromisoformat(last)
+        return age < timedelta(hours=GAS_ALERT_COOLDOWN_HOURS)
+    except Exception:
+        return False
 
 
 def _get_crypto_shield_users() -> list[dict]:
@@ -162,13 +182,22 @@ def lambda_handler(event: dict, context) -> dict:
                 f"until gas returns to normal levels.\n\n"
                 f"_RelayShield Crypto Shield_"
             )
-        elif GAS_LOW_THRESHOLD < gwei < GAS_HIGH_THRESHOLD and last_state in ("low", "high"):
+        elif last_state == "low" and gwei >= GAS_LOW_CLEAR:
+            new_state = "normal"
+            message   = None  # Return to normal — no need to alert
+        elif last_state == "high" and gwei <= GAS_HIGH_CLEAR:
             new_state = "normal"
             message   = None  # Return to normal — no need to alert
         else:
             continue
 
-        _set_last_state(network, new_state)
+        alerted_at = None
+        if message and _gas_in_cooldown(network):
+            logger.info("Gas alert suppressed by cooldown (%s) — %s gwei", new_state, gwei)
+            message = None
+        if message:
+            alerted_at = datetime.now(timezone.utc).isoformat()
+        _set_last_state(network, new_state, alerted_at=alerted_at)
 
         if message:
             for user in users:

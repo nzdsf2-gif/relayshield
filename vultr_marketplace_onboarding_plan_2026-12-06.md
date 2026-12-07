@@ -1,3 +1,5 @@
+> **SUPERSEDED 2026-12-07 by `vultr_marketplace_onboarding_plan_2026-12-07.md`.** Kept as a record of the first pass; its five-question email was not sent and its reference-customer assumptions were corrected.
+
 # Vultr Marketplace: onboarding plan for the RelayShield MCP Proxy Firewall
 
 Written 2026-12-06. Status: PLAN. Nothing deployed to Vultr, no credit spent, nothing submitted.

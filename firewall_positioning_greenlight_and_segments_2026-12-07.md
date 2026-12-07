@@ -76,3 +76,62 @@ before building.
 
 **Order:** 1 code editors, 2 orchestrators, 3 gateways. Revisit OpenRouter only if the check above finds
 server-side MCP execution.
+
+## 3. Segment 3b in detail: what the one to two days is, and the demo path
+
+**Evidence upgrade for LiteLLM:** the section below is first-hand. LiteLLM 1.112.2 was installed in a scratch
+environment and its source read. Portkey is still search-summary level (its docs and repository could not be
+opened from here).
+
+### LiteLLM
+
+What exists today (read in the installed package):
+
+* Third-party guardrails are built-in provider folders, `proxy/guardrails/guardrail_hooks/<name>/`, each an
+  `__init__.py` plus one module. Neighbours include Lakera, Noma, Pangea, Palo Alto Prisma AIRS, HiddenLayer and
+  Aporia, so a RelayShield folder is the same shape. The small ones are 284 lines (PromptGuard), 399 (Pangea)
+  and 556 (Qualifire). Plan on about 300 lines.
+* The one method that matters is `apply_guardrail(inputs, request_data, input_type)`. `inputs` carries the texts
+  and the tool calls; `input_type` says request or response; raising blocks. A setting `mcp_block_behavior`
+  (`tool_result` or `raise`) decides how a blocked MCP call comes back, and there are call types for MCP tool
+  calls and MCP tool listing in the guardrail base class.
+* A second route needs no pull request: the **Generic Guardrail API**. LiteLLM posts a request to a URL we host
+  and reads our verdict, with `unreachable_fallback` (fail open or closed) and `fail_on_error` settings.
+
+**The work, in order (my estimates; external review time is not included):**
+
+| Day | Task | Time |
+|---|---|---|
+| 1 | Spike: run a LiteLLM gateway with MCP enabled, a fake MCP server and a stub guardrail; print exactly what `apply_guardrail` receives for an MCP tool call and for its result. This settles the one thing I could not confirm from the source alone. | 2 hours |
+| 1 | Extract URLs, domains and addresses from the tool arguments and results (reuse the proxy's `screener.py` logic) | 2 hours |
+| 1 | Call `/v1/composite-check` (keyless; optional API key), map the level to allow or block, timeout and fail-open settings as parameters | 2 hours |
+| 1 | Tests: stubbed HTTP, plus one real run against the fake MCP server proving a poisoned call is blocked | 3 hours |
+| 2 | Packaging two ways: a standalone `relayshield-litellm` package that works today, and the built-in provider folder for the pull request | 3 hours |
+| 2 | Docs page and example `config.yaml` in LiteLLM's guardrail-page format; the demo (below) | 4 hours |
+| later | Pull request, review rounds, and the Generic Guardrail API endpoint if wanted | their pace |
+
+### Portkey (search-summary level, confirm before starting)
+
+Plugins live in a `plugins/<name>/` folder of the gateway repository with a `manifest.json` and TypeScript handlers
+for before-request and after-request hooks, enabled through the gateway's `conf.json`. Portkey also publishes a
+guide for partner guardrails. Two routes: (a) a webhook check, where we host a small adapter that accepts
+Portkey's request, screens it and returns allow or deny (about a day, no change to their code); (b) a TypeScript
+plugin pull request (about two days). Start with (a). Confirm in Portkey's partner guide whether MCP-targeted
+guardrails are released, because its pages disagree.
+
+### The demo, and onboarding through their repositories
+
+There is no plugin marketplace for either project; the equivalent is the guardrail integrations list in each
+one's documentation, which a pull request or partner guide puts you on. The path:
+
+1. **Build one demo that serves both.** A folder `examples/litellm-relayshield/` in the firewall repository: a
+   Compose file with the LiteLLM gateway, a deliberately poisoned fake MCP server (the repo already has
+   `kill-chain-demo/fake_upstream.py` and `mcp_proxy/demo.py` to start from) and the guardrail. Two `curl`
+   commands: a clean call passes, a poisoned one is blocked with a proper MCP error. Record it as a short GIF.
+2. **Publish the package and the demo in the firewall repository first.** That is our own front door and needs
+   no permission. Link it with `?source=litellm` and `?source=portkey` keys (register them first).
+3. **Then open the pull requests:** the LiteLLM docs page plus provider folder; the Portkey partner guardrail
+   route. Lead with the demo GIF.
+4. **Then post it** in each project's community channels as a working integration, not an announcement.
+
+First step when this is picked up: the Day 1 spike. It costs two hours and decides whether the estimate holds.

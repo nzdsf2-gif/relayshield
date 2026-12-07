@@ -1,5 +1,17 @@
 # RelayShield — Open Items
 
+## VULTR, FIREWALL SEGMENTS AND GREENLIGHT FOLLOW-UPS (added 2026-12-07). Detail: `vultr_marketplace_onboarding_plan_2026-12-07.md` and `firewall_positioning_greenlight_and_segments_2026-12-07.md`.
+
+- [ ] **Vultr sandbox test (founder).** Update the console per plan section 9 (add the Optional `telemetry` variable, set categories, paste the updated `vultr/` files), build, test-deploy on a throwaway subdomain, send Claude the install log and results. Nothing is deployed and no credit is spent yet.
+- [ ] **After merge: bump `RS_GIT_SHA` in `vultr/relayshield-vendor-data.sh` to the new `main` commit** (the pin `770735f` predates the audit-chain fix) and re-run the sandbox test.
+- [ ] **Register source keys with a test** in `_SOURCE_BANNERS` (`relayshield_developer_signup.py`): `vultr-marketplace`, `litellm`, `portkey`, and one per front door (firewall repo README, npm, PyPI). Links go to `api.relayshield.net/developers?source=...`, never the bare host.
+- [ ] **Firewall repo README: add the "running this in production?" reference-customer ask**, and the local-install path first for solo developers.
+- [ ] **FROM GREENLIGHT (positioning): generate a `policy.yaml` for a customer from their audit log.** The proxy already reads a YAML policy (`mcp_proxy/policy.py`, reload with `POST /_rs/policy/reload`) and keeps a hash-chained audit log. Build a command that reads the audit export and proposes allow and deny rules per agent and server from the tools actually seen, with a preview of what the draft would have blocked, written as a file for the operator to review and load. The audit stores a HASH of arguments, never the arguments, so the draft can use tool names, servers, decisions and categories only, and cannot replay arguments: say so in the output. Estimate two to three days. Not started. This is the highest-value onboarding feature for reference customers.
+- [ ] **SEGMENT 3: AI and MCP gateways, LiteLLM and Portkey integration.** LiteLLM first: Day 1 spike (what `apply_guardrail` receives for an MCP call), then the guardrail, tests, the standalone package, docs page and the shared demo; Portkey starts with a webhook adapter. Order: Day 1 spike, package plus demo in the firewall repo, then the pull requests. Estimates and steps are in the positioning note section 3. Not started.
+- [ ] **Confirm OpenRouter once:** read its current server-side tools and MCP pages for any server-side MCP execution. Until then it is not a segment.
+- [ ] **Founder, optional:** reword the Vultr sentence in the adopted security policy at its next revision (a first-boot install script, not a Qcow2 package).
+
+
 ## SEC 2 PHASE 2 FOLLOW-UPS (updated 2026-11-28). DATED, DO NOT RUN EARLY.
 
 Context: `docs/security/identity_center_runbook.md` phase 2, `tools/wafr_keys.py`. Phase 1 is done and two of the three SEC 2 practices are ticked. No credential names here (public repository): `python3 tools/wafr_keys.py` (P2.1) prints them to the terminal.

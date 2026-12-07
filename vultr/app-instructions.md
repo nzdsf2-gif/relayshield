@@ -30,15 +30,15 @@ Paste-ready content for the console. No em dashes: this is public copy.
 | upstream_url | User Supplied | Text Field | Yes | Upstream MCP server URL |
 | rs_api_key | User Supplied | Text Field | No | RelayShield API key (optional) |
 | domain | User Supplied | Text Field | Yes | Domain for HTTPS (required) |
-| telemetry | User Supplied | Text Field | Yes | Share anonymous threat counts with RelayShield? Type counts or off |
+| telemetry | User Supplied | Text Field | No | Optional: type counts to share anonymous threat counts with RelayShield. Leave blank for off. |
 
 Notes: variable names are at most 15 characters, snake case. The
 Password variable is generated fresh at each deployment and shown on
 the instructions page. The install script reads all five from the
 Vultr Metadata API at first boot (five variables, not four). Telemetry is
-Required so that the customer makes the choice on purpose: `counts` sends
-verdict counts and taxonomy ids only, never arguments, tool names or
-payloads; anything else, or an unreadable value, means `off`. Domain is Required: without it the
+Optional and is the customer's choice: typing `counts` sends verdict counts
+and taxonomy ids only, never arguments, tool names or payloads; blank,
+anything else, or an unreadable value means `off`. Domain is Required: without it the
 instance serves HTTP only and the Bearer token travels in cleartext,
 so a normal deploy must not run without one. The install script still
 warns loudly if it is somehow unset.
@@ -179,8 +179,8 @@ correct, check `journalctl -u caddy` for certificate errors.
   transit. Without a domain the install is HTTP-only and test-only:
   your Bearer token travels in cleartext on the network path to the
   instance. Do not use an HTTP-only instance for real traffic.
-- Telemetry to RelayShield is your choice at deploy time (`counts` or
-  `off`). `counts` sends how many verdicts of each kind were given, an
+- Telemetry to RelayShield is your choice at deploy time: type `counts` in
+  the telemetry field to enable it, or leave it blank for off. `counts` sends how many verdicts of each kind were given, an
   anonymous install id and the proxy version. It never sends tool
   arguments, tool names, agent identity, client addresses or payloads.
   Nothing else leaves the instance except the screening requests to

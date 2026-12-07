@@ -46,7 +46,9 @@
 #
 # CHANGES FROM THE 2026-11-30 DRAFT (repo review, 2026-12-07): metadata
 # reads fail on HTTP errors; upstream_url and rs_api_key are validated;
-# the telemetry variable is read. Nothing else was changed.
+# the telemetry variable is read (optional, blank means off); the source is
+# a sparse hash-verified git fetch; Caddy is a pinned, checksum-verified
+# release with its own unit; the audit file rotates by size.
 
 set -euo pipefail
 
@@ -57,7 +59,6 @@ set -euo pipefail
 RS_GIT_SHA="770735f099b6bf8a793443df6802d4f1d1e80834"
 RS_VERSION="0.3.0"
 RS_REPO="nzdsf2-gif/relayshield"
-RS_TARBALL_URL="https://codeload.github.com/${RS_REPO}/tar.gz/${RS_GIT_SHA}"
 
 LOG_FILE="/var/log/relayshield-install.log"
 META_BASE="http://169.254.169.254/v1/internal"
@@ -196,39 +197,63 @@ fi
 # ---------------------------------------------------------------------------
 export DEBIAN_FRONTEND=noninteractive
 retry 6 apt-get update -qq || fail "apt-get update failed"
-retry 3 apt-get install -y -qq python3 python3-yaml curl ca-certificates tar openssl ufw \
+retry 3 apt-get install -y -qq python3 python3-yaml curl ca-certificates tar openssl ufw git logrotate \
     || fail "apt package install failed"
 
-# Caddy: prefer Ubuntu universe; fall back to the official Caddy repo.
-if ! apt-get install -y -qq caddy; then
-    log "caddy not in apt; adding the official Caddy repository"
-    apt-get install -y -qq debian-keyring debian-archive-keyring apt-transport-https gnupg
-    curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' \
-        | gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
-    curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' \
-        | tee /etc/apt/sources.list.d/caddy-stable.list >/dev/null
-    apt-get update -qq
-    apt-get install -y -qq caddy || fail "caddy install failed"
-fi
-command -v caddy >/dev/null || fail "caddy binary not found after install"
+# Caddy: a pinned release, checked against its published SHA-512 (the same
+# version and checksum the hosted fleet uses in relayshield_hosted_provision.py).
+# Repeatable on every deploy, unlike whatever an apt mirror serves that day.
+CADDY_VERSION="2.11.9"
+CADDY_SHA512="0e85544340290a16ce4bfb76fe7d65e9de1bf3a6e67f5ccfff30b30d27ea4c73e078077b7bf3e58ae60b6b12e44327705287059c775bca5782e8ee85ea7edd75"
+CADDY_URL="https://github.com/caddyserver/caddy/releases/download/v${CADDY_VERSION}/caddy_${CADDY_VERSION}_linux_amd64.tar.gz"
+getent group caddy >/dev/null || groupadd --system caddy
+id -u caddy >/dev/null 2>&1 || useradd --system --gid caddy --home-dir /var/lib/caddy \
+    --shell /usr/sbin/nologin caddy
+mkdir -p /etc/caddy /var/lib/caddy
+chown caddy:caddy /var/lib/caddy
+CADDY_TMP="$(mktemp -d /tmp/relayshield-caddy.XXXXXX)"
+retry 6 curl -fsSL --max-time 120 -o "${CADDY_TMP}/caddy.tar.gz" "${CADDY_URL}" \
+    || fail "failed to download Caddy ${CADDY_VERSION}"
+printf '%s  %s\n' "${CADDY_SHA512}" "${CADDY_TMP}/caddy.tar.gz" | sha512sum -c - >/dev/null \
+    || fail "Caddy ${CADDY_VERSION} checksum mismatch; refusing to install"
+tar -xzf "${CADDY_TMP}/caddy.tar.gz" -C "${CADDY_TMP}" caddy || fail "Caddy extract failed"
+install -m 0755 "${CADDY_TMP}/caddy" /usr/local/bin/caddy
+rm -rf "${CADDY_TMP}"
+/usr/local/bin/caddy version >/dev/null || fail "caddy binary not runnable after install"
 
 # ---------------------------------------------------------------------------
-# 3. Proxy code: pinned commit tarball, mcp_proxy subtree only, then prune
+# 3. Proxy code: pinned commit, mcp_proxy subtree only, then prune
 #    dev-only files (backups, tests, fixtures, one-off patch scripts).
 # ---------------------------------------------------------------------------
 id -u relayshield >/dev/null 2>&1 || useradd --system --no-create-home \
     --home-dir /nonexistent --shell /usr/sbin/nologin relayshield
 mkdir -p /opt/relayshield /etc/relayshield /var/lib/relayshield
 
-TMP_TAR="$(mktemp /tmp/relayshield-src.XXXXXX.tar.gz)"
-retry 6 curl -sSL --max-time 120 -o "${TMP_TAR}" "${RS_TARBALL_URL}" \
-    || fail "failed to download proxy source ${RS_TARBALL_URL}"
-tar tzf "${TMP_TAR}" "relayshield-${RS_GIT_SHA}/mcp_proxy/proxy.py" >/dev/null \
-    || fail "downloaded tarball has no mcp_proxy/proxy.py; bad SHA or repo moved"
+# Sparse, hash-verified fetch of the mcp_proxy directory only (under 1 MB
+# instead of the whole repository). git names every object by its hash, so a
+# fetched commit that equals RS_GIT_SHA is the exact tree that was pinned.
+export HOME="${HOME:-/root}"
+SRC_DIR="/opt/relayshield/src"
+fetch_source() {
+    rm -rf "${SRC_DIR}" || return 1
+    mkdir -p "${SRC_DIR}" || return 1
+    cd "${SRC_DIR}" || return 1
+    git init -q . || return 1
+    git remote add origin "https://github.com/${RS_REPO}.git" || return 1
+    git config core.sparseCheckout true || return 1
+    printf 'mcp_proxy/\n' > .git/info/sparse-checkout || return 1
+    retry 6 git -c transfer.fsckObjects=true fetch -q --depth 1 --filter=blob:none \
+        origin "${RS_GIT_SHA}" || return 1
+    git checkout -q FETCH_HEAD || return 1
+    [ "$(git rev-parse HEAD)" = "${RS_GIT_SHA}" ] || return 1
+    [ -f mcp_proxy/proxy.py ] || return 1
+}
+if ! (fetch_source); then
+    fail "could not fetch ${RS_REPO} at ${RS_GIT_SHA} with mcp_proxy/proxy.py (bad SHA, repo moved, or network)"
+fi
 rm -rf /opt/relayshield/mcp_proxy
-tar xzf "${TMP_TAR}" -C /opt/relayshield --strip-components=1 \
-    "relayshield-${RS_GIT_SHA}/mcp_proxy" || fail "tarball extract failed"
-rm -f "${TMP_TAR}"
+mv "${SRC_DIR}/mcp_proxy" /opt/relayshield/mcp_proxy || fail "could not move mcp_proxy into place"
+rm -rf "${SRC_DIR}"
 find /opt/relayshield/mcp_proxy -name '*.bak-*' -delete
 rm -f /opt/relayshield/mcp_proxy/test_*.py
 rm -f /opt/relayshield/mcp_proxy/fuzzer.py /opt/relayshield/mcp_proxy/demo.py \
@@ -339,10 +364,47 @@ cat >> /etc/caddy/Caddyfile <<'EOF'
 EOF
 chmod 0644 /etc/caddy/Caddyfile
 
-mkdir -p /etc/systemd/system/caddy.service.d
-cat > /etc/systemd/system/caddy.service.d/relayshield-env.conf <<'EOF'
+# Caddy unit. Deliberately without `--environ`: that flag prints the whole
+# environment, secrets included, into the journal at start-up.
+cat > /etc/systemd/system/caddy.service <<'EOF'
+[Unit]
+Description=Caddy
+Documentation=https://caddyserver.com/docs/
+After=network.target network-online.target
+Requires=network-online.target
+
 [Service]
+Type=notify
+User=caddy
+Group=caddy
+ExecStart=/usr/local/bin/caddy run --config /etc/caddy/Caddyfile
+ExecReload=/usr/local/bin/caddy reload --config /etc/caddy/Caddyfile --force
+TimeoutStopSec=5s
+LimitNOFILE=1048576
+LimitNPROC=512
+PrivateTmp=true
+ProtectSystem=full
+AmbientCapabilities=CAP_NET_BIND_SERVICE
 EnvironmentFile=/etc/caddy/caddy.env
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+# Audit-file retention. The proxy appends to the file by path on every entry,
+# so a plain rename-rotation is safe (no copytruncate). Eight compressed
+# 50 MB generations are kept; a running instance keeps its in-memory window.
+cat > /etc/logrotate.d/relayshield-audit <<'EOF'
+/var/lib/relayshield/audit.jsonl {
+    su relayshield relayshield
+    size 50M
+    rotate 8
+    compress
+    delaycompress
+    missingok
+    notifempty
+    create 0640 relayshield relayshield
+}
 EOF
 
 # ---------------------------------------------------------------------------

@@ -179,16 +179,32 @@ class AuditTrail:
         """
         with self._lock:
             entries = list(self._entries)
+        # The in-memory window does not always start at the first entry ever
+        # written: the ring drops the oldest entries past its capacity, and a
+        # restart after a file rotation loads only the current file. A window
+        # that starts at seq 1 must start at GENESIS. A window that starts
+        # later is checked from its own first entry onward (every link and
+        # every entry hash inside it), and reported as not anchored, instead
+        # of being declared broken because an older entry is no longer held.
+        anchored = True
         for i, entry in enumerate(entries):
-            expected_prev = (entries[i - 1]["entry_hash"]
-                             if i > 0 else "GENESIS")
+            if i == 0 and entry.get("seq", 1) > 1:
+                expected_prev = entry.get("prev_hash")
+                anchored = False
+            elif i == 0:
+                expected_prev = "GENESIS"
+            else:
+                expected_prev = entries[i - 1]["entry_hash"]
             if entry.get("prev_hash") != expected_prev:
                 return {"ok": False, "broken_at_seq": entry.get("seq"),
                         "checked": i}
             if entry.get("entry_hash") != _entry_hash(entry):
                 return {"ok": False, "broken_at_seq": entry.get("seq"),
                         "checked": i}
-        return {"ok": True, "checked": len(entries)}
+        result = {"ok": True, "checked": len(entries), "anchored": anchored}
+        if entries and not anchored:
+            result["window_start_seq"] = entries[0].get("seq")
+        return result
 
     # -- export -----------------------------------------------------------
 

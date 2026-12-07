@@ -41,6 +41,38 @@ class TestAuditTrail(unittest.TestCase):
         result = a.verify_chain()
         self.assertFalse(result["ok"])
 
+    def test_chain_still_verifies_after_the_ring_drops_old_entries(self):
+        # capacity floors at 100; 160 entries leaves a window starting at seq 61.
+        a = AuditTrail(capacity=100)
+        for i in range(160):
+            a.record("a", "s", "t", {"i": i}, "allow", "clean")
+        self.assertEqual(len(a._entries), 100)
+        result = a.verify_chain()
+        self.assertTrue(result["ok"], result)
+        self.assertFalse(result["anchored"])
+        self.assertEqual(result["window_start_seq"], 61)
+        self.assertTrue(a.summary()["chain_ok"])
+
+    def test_tamper_inside_a_trimmed_window_is_still_detected(self):
+        a = AuditTrail(capacity=100)
+        for i in range(160):
+            a.record("a", "s", "t", {"i": i}, "allow", "clean")
+        a._entries[50]["decision"] = "allow-evil"
+        self.assertFalse(a.verify_chain()["ok"])
+        b = AuditTrail(capacity=100)
+        for i in range(160):
+            b.record("a", "s", "t", {"i": i}, "allow", "clean")
+        del b._entries[50]
+        self.assertFalse(b.verify_chain()["ok"])
+
+    def test_a_window_starting_at_seq_one_must_start_at_genesis(self):
+        a = AuditTrail()
+        for i in range(3):
+            a.record("a", "s", "t", {}, "allow", "clean")
+        self.assertTrue(a.verify_chain()["anchored"])
+        a._entries[0]["prev_hash"] = "not-genesis"
+        self.assertFalse(a.verify_chain()["ok"])
+
     def test_genesis_prev_hash(self):
         a = AuditTrail()
         entry = a.record("a", "s", "t", {}, "allow", "clean")

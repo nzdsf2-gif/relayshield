@@ -28,6 +28,8 @@ Dates are not promised: Gate 3 depends on front-door traffic, which this plan ma
 * Vultr has a Security category, and it fits. It is now the primary category.
 * The security questionnaire is already submitted. No survey changes are proposed here.
 * An OAuth issuer is being built separately and will replace Bearer authorization when complete.
+* Telemetry is an option the customer can enable, because that is where the firewall's real value shows.
+  So the `telemetry` variable is Optional (type `counts` to enable, blank means off), and the app copy says so.
 * There is no `answers-2026-11-30.md` in the founder's files, so nothing here relies on it.
 
 ## 3. Vultr documentation check (the founder asked for this)
@@ -41,8 +43,11 @@ Read through web search summaries of the official pages, not the pages themselve
   as not generally recommended. No Marketplace page offers a QCOW2 build.
 
 **Conclusion: confirmed, with that limit.** Muse's finding holds. Before relying on it in writing to anyone,
-open the Marketplace guide once in a browser (`docs.vultr.com`, "Vultr Marketplace Vendor Publishing and
-Application Setup") and look for the word QCOW2.
+open the docs once in a browser: `docs.vultr.com`, Platform, **Marketplace Vendor** (the folder in the left
+menu), and look for the word QCOW2. (The page title I gave in the first version of this plan came from a search
+result and does not match the menu; use the folder.) The search also surfaced a page called "Vultr Marketplace
+Application Variables Management" under that folder; it documents two variable types only, User Supplied and
+Password, and no drop-down.
 
 **On the adopted security policy:** it says a Qcow2 image package "has been built so the same per-tenant model
 can be deployed through the Vultr marketplace". That sentence is true as history and misleading as a route,
@@ -63,25 +68,41 @@ install script (Vultr Vendor Data) deploys the same model". Founder's call.
   from the Muse summary is closed on paper; the live proof is still T3.4 and T3.5.
 * The pinned proxy has no license check, so this is the free build.
 
-**Changed in the script (three fixes, 38 changed lines, `bash -n` clean, validation logic exercised with
-planted inputs):**
+**Changed in the script (first pass, `bash -n` clean, validation logic exercised with planted inputs):**
 
 1. Metadata reads now use `curl --fail`. Before, an unset variable could return an error page that the script
    would have taken as the value.
 2. `upstream_url` must be one http(s) URL with no spaces or line breaks (a line break would have added a second
    setting to the env file). `rs_api_key` that does not look like a key is ignored with a warning, so a bad
    value cannot silently break keyed screening.
-3. New `telemetry` variable: `counts` or `off`. Anything else or unreadable means `off`.
+3. New `telemetry` variable, Optional: `counts` enables it; blank, anything else, or unreadable means `off`.
 
-**Not changed, recommended for Gate 2 or later (each is mine to do on request):**
+**Second pass, 2026-12-07 (the three recommendations, now done):**
 
-* **Source download.** The script fetches a tarball of the whole monorepo (about 98 MB compressed at the pin) to
-  use a 0.6 MB subtree. Recommend a sparse git checkout of `mcp_proxy` that verifies the commit hash. Smaller,
-  faster, and integrity-checked. About an hour, but it needs a real instance to test, so do it after Gate 1.
-* **Caddy version.** The script takes whatever Ubuntu's package provides; the fleet pins a version and verifies a
-  checksum. Recommend the same pin for repeatability.
-* **Audit file retention.** The file is append-only with no size or age limit, on an 8 GB disk, and the proxy
-  reloads it whole on restart. Recommend a retention rule before any reference customer runs it for weeks.
+4. **Source download.** Replaced the 98 MB tarball of the whole monorepo with a sparse, hash-verified git fetch of
+   `mcp_proxy` only (under 1 MB). The real function, extracted from the script, was run here against the real
+   repository: it returns the pinned commit in about a second, and a bad commit id fails with a clear message.
+5. **Caddy pinned.** The script installs Caddy 2.11.9 from the release archive and refuses to continue unless its
+   SHA-512 matches. The archive was downloaded here and the checksum matched the value the AWS fleet already
+   uses. The script's Caddyfile was run on that exact binary here: no token 401, wrong token 401, a token with
+   extra characters 401, the right token 200, and the token never appears in Caddy's own log. The unit file omits
+   `--environ`, which would print the environment, secrets included, into the journal.
+6. **Audit retention.** A logrotate rule rotates the audit file at 50 MB and keeps eight compressed
+   generations. The proxy appends to the file by path for every entry, so a rename rotation is safe. UNVERIFIED:
+   `logrotate` is not installable in this container, so the rule has not been run; it is on every Ubuntu 24.04
+   image and the script also installs it. Check once on the Vultr instance with `logrotate -d`.
+
+**Defect found while testing the audit log, and fixed in the proxy:** after 10,000 entries (the in-memory
+window) the chain check reported the chain as broken when nothing was wrong, and the dashboard's `chain_ok`
+would have shown false on any busy instance. `mcp_proxy/audit.py` now checks a window that starts mid-chain from
+its own first entry, reports `anchored: false` with the window's start, and still catches an edited or deleted
+entry. Three new tests; two fail without the fix. **The Vultr script still pins `770735f`, which has the old
+behaviour. After this branch is merged, bump `RS_GIT_SHA` to the new `main` commit before the production build.**
+The `test_proxy.py` failure `test_no_indicators_allows` predates this change (it fails the same way without it)
+and needs network access to the screening API.
+
+**Still open:**
+
 * **`domain` Required.** Sound for the Security story, but a Vultr reviewer deploying the app needs a hostname
   they control. Mention in the submission that any domain with an A record at the instance works.
 * **Unverified until Gate 1:** the Vultr metadata path and header, `ufw` behaviour, the apt Caddy package,
@@ -149,11 +170,29 @@ Reference customers will come from people who find the free firewall and run it.
 ## 8. Next steps and who does them
 
 * **ANDREW CLICKS:** deploy the private build per section 5 and send Claude the install log and the T3 results.
-* **ANDREW CLICKS:** in the console, add the `telemetry` variable (Required, User Supplied) and set Security as
-  the primary category; paste the updated `vultr/app-instructions.md`.
+* **ANDREW CLICKS:** see section 9, the console steps for the `telemetry` variable and the categories.
 * **ANDREW DECIDES:** policy wording at the next revision (section 3), and the Gate 2 status note.
-* **CLAUDE DOES (next session):** register the source keys with tests; the sparse-checkout, Caddy pin and audit
-  retention changes after Gate 1; the README ask for the firewall repo.
+* **CLAUDE DOES (next session):** register the source keys with tests; the README ask for the firewall repo;
+  the pin bump after merge. Everything else listed under "Second pass" is done.
 * **CLAUDE ALREADY DID:** reviewed the script and app copy, fixed the three items above, committed both under
   `vultr/`. The Muse test plan is not committed (it contains an account address, a ticket number and a person's
   name); the useful parts are in section 5.
+
+## 9. Console steps (ANDREW CLICKS), from Vultr's variables documentation as summarized by search
+
+I cannot see the console, and the docs host is blocked here, so these steps follow the documented pattern and
+the Muse test plan. If a screen differs, send a screenshot of it and the exact step gets corrected.
+
+1. Open `console.vultr.com/marketplace/`, then open the RelayShield app profile.
+2. Click the **Variables** tab. Choose the type **User Supplied**. Vultr's docs describe only two types, User
+   Supplied and Password, so there is no drop-down: the customer types `counts` or leaves it blank.
+3. Name: `telemetry`. Label (public, 255 characters at most): `Optional: type counts to share anonymous threat
+   counts with RelayShield. Leave blank for off.` Leave Required **off**. Save.
+4. Check the other four variables match `vultr/app-instructions.md`: `proxy_token` (Password, length 50),
+   `upstream_url` (Required), `rs_api_key` (optional), `domain` (Required).
+5. Open **App Instructions** and paste the updated `vultr/app-instructions.md` section (everything under the line
+   marked "Paste everything below the line").
+6. **Categories:** I found no documentation of a "primary" category, so I cannot promise one exists. Select
+   Security first, then Developer Tools, Networking, Monitoring and Software Stacks (up to seven). If the selector
+   shows an order, a star or a "primary" marker, put Security in it. Drop Business: this is not a business app.
+7. Builds tab: paste the updated `vultr/relayshield-vendor-data.sh` and build. Do not click Make Public.

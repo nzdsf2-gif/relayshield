@@ -224,9 +224,36 @@ def _check_exfiltration(tool_name, description, findings):
             ))
 
 
-def _check_dangerous_name(tool_name, findings):
+_CAMEL_BOUNDARY_RE = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
+
+
+def normalize_tool_name(tool_name):
+    """Split a tool name into words: snake_case, kebab-case, dotted and camelCase.
+
+    The patterns above use word boundaries, and an underscore is a word character,
+    so "exec_shell" or "delete_file" never matched them. Tool names are almost
+    always snake_case, so matching on the raw name missed the common case.
+    """
+    spaced = _CAMEL_BOUNDARY_RE.sub(" ", str(tool_name))
+    return re.sub(r"[_\-./:]+", " ", spaced)
+
+
+def dangerous_capabilities(tool_name):
+    """Labels of the dangerous capabilities a tool name suggests (may be empty)."""
+    raw = str(tool_name)
+    words = normalize_tool_name(raw)
+    out = []
     for pattern, label in _DANGEROUS_TOOL_PATTERNS:
-        if pattern.search(tool_name):
+        if (pattern.search(raw) or pattern.search(words)) and label not in out:
+            out.append(label)
+    return out
+
+
+def _check_dangerous_name(tool_name, findings):
+    raw = str(tool_name)
+    words = normalize_tool_name(raw)
+    for pattern, label in _DANGEROUS_TOOL_PATTERNS:
+        if pattern.search(raw) or pattern.search(words):
             findings.append(_finding(
                 "MEDIUM", tool_name, "dangerous_capability",
                 "tool name suggests %s" % label,

@@ -73,6 +73,9 @@ jobs:
             # and the crypto one) BEFORE adding either to deploy_lambdas.yml.
             ["relayshield_msp_digest.py"]="relayshield-msp-digest"
             ["relayshield_crypto_monitor.py"]="relayshield-crypto-monitor"
+            # Added 2026-12-07. Mapped for deploy but never watched. Read tools/handler_drift.sh
+            # output before the first deploy.
+            ["relayshield_hosted_provision.py"]="relayshield-hosted-provision"
             # Added 2026-12-01. Hand-deployed (Telethon layer), in neither deploy map.
             # Watched here first; read tools/handler_drift.sh output before mapping.
             ["relayshield_intel_discovery.py"]="relayshield-intel-discovery"

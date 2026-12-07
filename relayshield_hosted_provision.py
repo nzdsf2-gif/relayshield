@@ -1775,6 +1775,12 @@ def lambda_handler(event, context):
     {tenant_id, instance_id, subdomain, proxy_url, status}. Raises on
     failure after marking the registry record "failed".
     """
+    # ci.import-probe guard: the Deploy Changed Lambdas smoke step invokes every
+    # function it ships with {"source": "ci.import-probe"}. Return before any
+    # action is read, so a probe can never reach provisioning, termination or
+    # the registry.
+    if isinstance(event, dict) and event.get("source") == "ci.import-probe":
+        return {"statusCode": 200, "probe": "ok"}
     action = event.get("action", "provision")
     if action == "terminate":
         tenant_id = event.get("tenant_id")

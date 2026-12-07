@@ -110,6 +110,30 @@ What exists today (read in the installed package):
 | 2 | Docs page and example `config.yaml` in LiteLLM's guardrail-page format; the demo (below) | 4 hours |
 | later | Pull request, review rounds, and the Generic Guardrail API endpoint if wanted | their pace |
 
+### LiteLLM Day 1 spike: RESULT (run 2026-12-07, first-hand)
+
+Setup: LiteLLM 1.112.2 gateway with MCP enabled, a real MCP server over streamable HTTP (two tools, one returning
+an injected instruction), a recording guardrail in `litellm_params` with modes `pre_mcp_call`, `during_call`,
+`post_call` and `pre_call`, and raw JSON-RPC calls to the gateway's `/mcp` endpoint.
+
+| Question | Answer, observed |
+|---|---|
+| Does `apply_guardrail` fire for an MCP tool call? | **Yes**, with `input_type` `request`. `inputs.texts` is the tool description followed by every string argument value; `inputs.tools` carries the tool's schema. `request_data` has `mcp_tool_name`, `mcp_arguments`, `mcp_server_name`. |
+| Does it fire for tool LISTING? | **Yes**, once per tool, with only the description in `texts`. Blocking at that point was not tested, so whether a poisoned description hides the tool is unconfirmed. |
+| Does raising block the call? | **Yes.** The client gets a normal tool result with `isError: true` and the guardrail's message. `mcp_block_behavior` `raise` and `tool_result` behaved the same on this path. |
+| Is the tool RESULT screened? | **No.** No `response` event reached the guardrail and the poisoned result was returned to the client unchanged. The `async_pre_call_hook` and `async_moderation_hook` methods never ran for MCP calls either. |
+
+**Consequence, and my recommendation.** Over `/mcp`, a LiteLLM guardrail can screen what the agent sends to a tool
+and what a server advertises, but not what a server sends back, and result poisoning is the firewall's strongest
+claim. So the LiteLLM integration as designed covers about half the story. **Recommendation: build it, scoped
+honestly** (description and argument screening, with the composite check against URLs, domains and wallets), and
+say in the docs that results are not visible to LiteLLM guardrails today; do not claim parity with the proxy. Before
+spending the two days, check LiteLLM's issue tracker and docs for a planned result hook (one search, I could not
+read the tracker from here), because a native result hook would change the value of the whole segment. Cost: one
+hour for the check, then the Day 1 extraction work as estimated. Mine to start, your call whether the half-coverage
+is worth a pull request. The routes through the chat and Responses endpoints with MCP tools were not tested and may
+screen results differently.
+
 ### Portkey (search-summary level, confirm before starting)
 
 Plugins live in a `plugins/<name>/` folder of the gateway repository with a `manifest.json` and TypeScript handlers

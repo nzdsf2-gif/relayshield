@@ -14,7 +14,7 @@ Paste-ready content for the console. No em dashes: this is public copy.
 
 ## Categories (pick in the console selector; up to 7 allowed)
 
-1. Security (primary; Vultr has a Security category, confirmed by the founder 2026-12-07)
+1. Security (first to select; Vultr has a Security category, confirmed by the founder 2026-12-07; no "primary" setting is documented, so tick it and do not look for one)
 2. Developer Tools
 3. Networking
 4. Monitoring

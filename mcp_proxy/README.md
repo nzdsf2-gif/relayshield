@@ -80,6 +80,23 @@ URL-based servers are scanned live; stdio servers in a config are
 reported as unscannable without launching them (connect those through
 the proxy for runtime screening instead).
 
+## Draft a policy from your audit log
+
+```
+python3 -m mcp_proxy.policy_suggest /path/to/audit.jsonl --out policy.draft.yaml
+```
+
+Reads the audit file (or the JSON from `GET /_rs/audit/export`) and writes a draft `policy.yaml`: an exclusive
+`allow_tools` list from the tools actually allowed, `require_approval` for tools whose names suggest shell or code
+execution, deletion, file writes or arbitrary fetches (the proxy flags these for review, it does not block them), and
+`trust: low` for servers that produced threat blocks. It then replays every allowed call through the real policy
+engine and prints what the draft would have denied or flagged, so a rule that would break real traffic shows up before
+you load it. Review the file, then set `MCP_PROXY_POLICY_FILE` to it or `POST /_rs/policy/reload`.
+
+Limits: the audit log stores a hash of each call's arguments, never the arguments, so the draft is built from tool
+names, servers and decisions only. The agent in the log is the client address unless you pass real agent ids, in which
+case the draft is one shared rule. It makes no network call and never writes `trust: high`.
+
 ## Demo
 
 Watch the proxy catch a poisoned neighbor in real time, no network

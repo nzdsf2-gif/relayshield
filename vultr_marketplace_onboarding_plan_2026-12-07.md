@@ -25,7 +25,7 @@ Dates are not promised: Gate 3 depends on front-door traffic, which this plan ma
   not be a paying Vultr account, need not be an MSP, can be any RelayShield Firewall customer, and has no tenure
   requirement. The test instance is RelayShield's own sandbox and Vultr does not bill for it. Vultr supports
   paid, bring-your-own-license listings and that is the only way paid apps operate there.
-* Vultr has a Security category, and it fits. It is now the primary category.
+* Vultr has a Security category, and it fits. It is the first category to select (no "primary" marker is documented; see section 9).
 * The security questionnaire is already submitted. No survey changes are proposed here.
 * An OAuth issuer is being built separately and will replace Bearer authorization when complete.
 * Telemetry is an option the customer can enable, because that is where the firewall's real value shows.

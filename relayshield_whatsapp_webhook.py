@@ -100,6 +100,39 @@ import relayshield_corpus_provenance as _provenance
 USERS_TABLE = "relayshield_users"
 MONITORED_EMAILS_TABLE = "relayshield_monitored_emails"
 
+
+# RS-WRITER-ATTRIBUTION-2026-12-08: monitored-email signup attribution.
+# First-touch only, copied from the user record (attribution object or
+# acquisition_source set by /start SRC_<channel> / WhatsApp source token)
+# or an explicit attribution argument. Allowlisted fields only; never
+# stores IP address or user agent. Returns None when nothing is known,
+# so legacy records stay unattributed rather than guessed.
+_ATTRIBUTION_FIELDS = (
+    "channel", "utm_source", "utm_medium", "utm_campaign",
+    "referrer_host", "landing_path", "captured_at",
+)
+
+
+def _monitored_email_attribution(user=None, attribution=None):
+    raw = attribution if isinstance(attribution, dict) else None
+    if raw is None and isinstance(user, dict):
+        raw = user.get("attribution") if isinstance(user.get("attribution"), dict) else None
+    cleaned = {}
+    if raw:
+        for field in _ATTRIBUTION_FIELDS:
+            value = raw.get(field)
+            if isinstance(value, str) and value.strip():
+                cleaned[field] = value.strip().lower()[:128] if field != "captured_at" else value.strip()[:64]
+    if not cleaned.get("channel") and isinstance(user, dict):
+        source = user.get("acquisition_source")
+        if isinstance(source, str) and source.strip():
+            cleaned["channel"] = source.strip().lower()[:128]
+    if not cleaned.get("channel"):
+        return None
+    cleaned.setdefault("captured_at", datetime.now(timezone.utc).isoformat())
+    return cleaned
+
+
 # ---------------------------------------------------------------------------
 # Secrets
 # ---------------------------------------------------------------------------
@@ -1661,7 +1694,7 @@ def update_user(user_id: str, updates: dict) -> None:
     )
 
 
-def add_monitored_email(user_id: str, email_address: str) -> str:
+def add_monitored_email(user_id: str, email_address: str, attribution=None, user=None) -> str:
     """
     Add an email to relayshield_monitored_emails.
     The plaintext email address is never written to DynamoDB — only the
@@ -1672,7 +1705,7 @@ def add_monitored_email(user_id: str, email_address: str) -> str:
     now = datetime.now(timezone.utc).isoformat()
     normalised = email_address.strip().lower()
     table = dynamodb.Table(MONITORED_EMAILS_TABLE)
-    table.put_item(Item={
+    item = {
         "email_id": email_id,
         "user_id": user_id,
         "email_encrypted": encrypt_email(normalised),
@@ -1680,7 +1713,16 @@ def add_monitored_email(user_id: str, email_address: str) -> str:
         "created_at": now,
         "last_checked": None,
         "active": True,
-    })
+    }
+    if user is None and attribution is None:
+        try:
+            user = get_user_record_by_id(user_id)
+        except Exception:
+            user = None
+    _me_attr = _monitored_email_attribution(user=user, attribution=attribution)
+    if _me_attr:
+        item["attribution"] = _me_attr
+    table.put_item(Item=item)
     logger.info("Monitored email added — user_id=%s hash=%s", user_id, hash_email(normalised)[:8])
     return email_id
 

@@ -100,6 +100,39 @@ import relayshield_vt_budget as _vt_budget  # shared 500/day VirusTotal allowanc
 
 USERS_TABLE             = "relayshield_users"
 MONITORED_EMAILS_TABLE  = "relayshield_monitored_emails"
+
+
+# RS-WRITER-ATTRIBUTION-2026-12-08: monitored-email signup attribution.
+# First-touch only, copied from the user record (attribution object or
+# acquisition_source set by /start SRC_<channel> / WhatsApp source token)
+# or an explicit attribution argument. Allowlisted fields only; never
+# stores IP address or user agent. Returns None when nothing is known,
+# so legacy records stay unattributed rather than guessed.
+_ATTRIBUTION_FIELDS = (
+    "channel", "utm_source", "utm_medium", "utm_campaign",
+    "referrer_host", "landing_path", "captured_at",
+)
+
+
+def _monitored_email_attribution(user=None, attribution=None):
+    raw = attribution if isinstance(attribution, dict) else None
+    if raw is None and isinstance(user, dict):
+        raw = user.get("attribution") if isinstance(user.get("attribution"), dict) else None
+    cleaned = {}
+    if raw:
+        for field in _ATTRIBUTION_FIELDS:
+            value = raw.get(field)
+            if isinstance(value, str) and value.strip():
+                cleaned[field] = value.strip().lower()[:128] if field != "captured_at" else value.strip()[:64]
+    if not cleaned.get("channel") and isinstance(user, dict):
+        source = user.get("acquisition_source")
+        if isinstance(source, str) and source.strip():
+            cleaned["channel"] = source.strip().lower()[:128]
+    if not cleaned.get("channel"):
+        return None
+    cleaned.setdefault("captured_at", datetime.now(timezone.utc).isoformat())
+    return cleaned
+
 BREACH_ALERTS_TABLE     = "relayshield_breach_alerts"
 MONITORED_WALLETS_TABLE = "relayshield_monitored_wallets"
 
@@ -1976,7 +2009,7 @@ def handle_email_input(chat_id: int, email: str, user: dict) -> None:
     # Store email in monitored_emails table
     me_table = dynamodb.Table(MONITORED_EMAILS_TABLE)
     email_enc = encrypt_field(email)
-    me_table.put_item(Item={
+    _me_item = {
         "email_id": str(uuid.uuid4()),
         "user_id": user["user_id"],
         "email_encrypted": email_enc,
@@ -1984,7 +2017,11 @@ def handle_email_input(chat_id: int, email: str, user: dict) -> None:
         "tier": tier,
         "created_at": datetime.now(timezone.utc).isoformat(),
         "active": True,
-    })
+    }
+    _me_attr = _monitored_email_attribution(user=user)
+    if _me_attr:
+        _me_item["attribution"] = _me_attr
+    me_table.put_item(Item=_me_item)
 
     update_user(user["user_id"], {"monitored_emails": monitored})
 
@@ -7201,7 +7238,7 @@ def handle_message(update: dict) -> None:
                     monitored.append(email)
                     me_table = dynamodb.Table(MONITORED_EMAILS_TABLE)
                     email_enc = encrypt_field(email)
-                    me_table.put_item(Item={
+                    _me_item = {
                         "email_id": str(uuid.uuid4()),
                         "user_id": user["user_id"],
                         "email_encrypted": email_enc,
@@ -7209,7 +7246,11 @@ def handle_message(update: dict) -> None:
                         "tier": tier,
                         "created_at": datetime.now(timezone.utc).isoformat(),
                         "active": True,
-                    })
+                    }
+                    _me_attr = _monitored_email_attribution(user=user)
+                    if _me_attr:
+                        _me_item["attribution"] = _me_attr
+                    me_table.put_item(Item=_me_item)
                     update_user(user["user_id"], {
                         "monitored_emails": monitored,
                         "onboarding_state": "ACTIVE",
@@ -7258,7 +7299,7 @@ def handle_message(update: dict) -> None:
         email_hash = hash_email(email)
         email_enc  = encrypt_field(email)
         me_table   = dynamodb.Table(MONITORED_EMAILS_TABLE)
-        me_table.put_item(Item={
+        _me_item = {
             "email_id":        str(uuid.uuid4()),
             "user_id":         user["user_id"],
             "email_encrypted": email_enc,
@@ -7266,7 +7307,11 @@ def handle_message(update: dict) -> None:
             "tier":            TIER_FREE,
             "created_at":      datetime.now(timezone.utc).isoformat(),
             "active":          True,
-        })
+        }
+        _me_attr = _monitored_email_attribution(user=user)
+        if _me_attr:
+            _me_item["attribution"] = _me_attr
+        me_table.put_item(Item=_me_item)
         update_user(user["user_id"], {
             "monitored_emails": [email],
             "onboarding_state": "FREE_ACTIVE",

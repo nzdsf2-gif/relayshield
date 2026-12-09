@@ -1,10 +1,5 @@
 # The Phishing Started Before the Breach Was Disclosed
 
-**Draft for Tuesday, December 8, 2026. For Andrew's review.**
-**Status: draft only, not published. Do not publish without Andrew's go.**
-
----
-
 The most dangerous security alert is the one that arrives before anyone has warned you to expect it.
 
 That is what happened to some 1Password users in November. KnowBe4 Threat Labs says it first saw highly convincing 1Password impersonation emails on November 15. 1Password began investigating its security incident on November 19 and disclosed it publicly on November 25. Of the impersonation emails KnowBe4 analyzed, 98% arrived before that disclosure, and 78% landed between November 19 and 25.

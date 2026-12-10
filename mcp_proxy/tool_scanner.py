@@ -439,3 +439,72 @@ def check_poppy_json(domain, timeout=15.0):
         add("INFO", "poppy.json is valid per PAP draft 0.1 field guide")
     return findings
 
+
+# G1 fix 2026-12-09: CLI entry point
+def main(argv=None):
+    """CLI entry point. Returns exit code per module docstring:
+    0 no CRITICAL/HIGH, 1 CRITICAL/HIGH present, 2 fetch failure."""
+    parser = argparse.ArgumentParser(
+        prog="mcp_proxy.tool_scanner",
+        description="Scan MCP tool definitions for poisoning indicators.",
+    )
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--url", help="MCP server URL to fetch tools/list from")
+    source.add_argument("--config", help="Path to Claude-style mcp.json config")
+    parser.add_argument("--format", choices=("text", "json"), default="text",
+                        help="Output format (default: text)")
+    parser.add_argument("--ci", action="store_true",
+                        help="CI mode: disable color output")
+    parser.add_argument("--timeout", type=float, default=15.0,
+                        help="Per-request timeout in seconds (default: 15)")
+    args = parser.parse_args(argv)
+
+    targets = []
+    if args.url:
+        targets.append((args.url, args.url, None))
+    else:
+        servers, error = _servers_from_config(args.config)
+        if error:
+            print("error: %s" % error, file=sys.stderr)
+            return 2
+        if not servers:
+            print("error: no servers found in %s" % args.config,
+                  file=sys.stderr)
+            return 2
+        for name, cfg in servers.items():
+            cfg = cfg if isinstance(cfg, dict) else {}
+            url = cfg.get("url") or cfg.get("endpoint")
+            if not url:
+                print("error: server %r in %s has no url; stdio servers "
+                      "cannot be fetched by this scanner" % (name, args.config),
+                      file=sys.stderr)
+                return 2
+            targets.append((str(name), url, cfg.get("headers")))
+
+    all_findings = []
+    errors = []
+    for name, url, headers in targets:
+        tools, error = fetch_tools(url, timeout=args.timeout, headers=headers)
+        if error:
+            errors.append(error)
+            continue
+        findings = scan_tools(tools, source=url)
+        all_findings.extend(findings)
+        if args.format == "text":
+            print_report(findings, url, use_color=not args.ci)
+
+    for error in errors:
+        print("error: %s" % error, file=sys.stderr)
+    if args.format == "json":
+        print(json.dumps({"findings": all_findings, "errors": errors},
+                         indent=2))
+
+    if errors:
+        return 2
+    if any(f["severity"] in ("CRITICAL", "HIGH") for f in all_findings):
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

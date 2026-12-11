@@ -1760,7 +1760,7 @@ class ProxyHandler(BaseHTTPRequestHandler):
                 # raised TypeError and screening silently fell back
                 # to allow. Drop the stale argument so the screener
                 # (including the shell check) actually runs.
-                verdict = screener.screen_tool_call(tool_name, arguments)
+                verdict = screener.screen_tool_call(tool_name, arguments, api_key=self._tenant_key(_audit_tenant, "screener_key") if _audit_tenant else None)
                 screen_ms = (time.monotonic() - s0) * 1000
             except Exception as exc:
                 log.error("screener error: %s", exc)

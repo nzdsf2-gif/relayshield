@@ -782,7 +782,7 @@ class Screener:
             "confidence": data.get("confidence", 0),
         }
 
-    def screen_tool_call(self, tool_name: str, arguments: dict) -> dict:
+    def screen_tool_call(self, tool_name: str, arguments: dict, api_key: str = None) -> dict:
         """Full screening for a tools/call invocation.
 
         When redaction is enabled, PII in the arguments is replaced
@@ -859,7 +859,7 @@ class Screener:
             if oauth_verdict is not None:
                 oauth_verdict["tool_name"] = tool_name
                 return oauth_verdict
-        verdict = self.screen_indicators(indicators)
+        verdict = self.screen_indicators(indicators, api_key=api_key)
         verdict["tool_name"] = tool_name
         if getattr(self, "redaction_enabled", False):
             # IP redaction, second pass: only IPs the TI corpus

@@ -34,7 +34,7 @@ Delegated Verification with MCP Proxy Firewall plus Agent Verifiers is $109 per 
 
 Verified scope only. Not identity proof. Not payment authorization. Not a safety guarantee. No flags found is never stated as safe. Firewall screening covers known indicators, typosquat signals, and policy. It is not a sandbox and does not undo code already run.
 
-Watch the demo: [Verifiable Delegation before Order Checkout](https://github.com/nzdsf2-gif/relayshield/blob/main/assets/delegated-verification-demo-voiceover-final-intro-title-2026-12-10.mp4).
+Watch the demo: [Verifiable Delegation before Order Checkout](https://raw.githubusercontent.com/nzdsf2-gif/relayshield/main/assets/delegated-verification-demo-voiceover-final-intro-title-2026-12-10.mp4).
 
 Book a pilot review: support.relayshield.net
 

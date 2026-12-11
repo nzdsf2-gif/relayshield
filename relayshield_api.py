@@ -15765,6 +15765,35 @@ def _check_poppy_file(domain: str) -> dict:
             "details": {"domain": domain}}
 
 
+
+# RS-OAUTH-INTERNAL-MINT-2026-12-10
+_RS_INTERNAL_MINT_CACHE = {}
+def _rs_internal_mint_ok(headers, path):
+    """True only for POST passport issue with valid internal credential.
+    Fail closed: missing env/header/secret or any error returns False,
+    so caller falls through to normal x402 402. Never logs value."""
+    if path.rstrip("/") != "/v1/passport/issue":
+        return False
+    got = _header(headers, "X-RS-Internal-Mint")
+    name = os.environ.get("OAUTH_INTERNAL_MINT_SECRET_NAME", "")
+    if not got or not name:
+        return False
+    try:
+        if name not in _RS_INTERNAL_MINT_CACHE:
+            raw = secrets_client.get_secret_value(SecretId=name)["SecretString"]
+            try:
+                parsed = json.loads(raw)
+                if isinstance(parsed, dict):
+                    raw = parsed.get("internal_mint_secret") or parsed.get("secret") or raw
+            except Exception:
+                pass
+            _RS_INTERNAL_MINT_CACHE[name] = raw
+        import hmac as _hmac
+        return _hmac.compare_digest(got, _RS_INTERNAL_MINT_CACHE[name])
+    except Exception:
+        logger.warning("internal mint verification failed closed")
+        return False
+
 def handle_payg_request(path: str, method: str, event: dict) -> dict:
     headers   = event.get("headers") or {}
     # V1 clients send the signed payload as X-PAYMENT; V2 clients send it as
@@ -15799,12 +15828,15 @@ def handle_payg_request(path: str, method: str, event: dict) -> dict:
         if api_key_record is None:
             return _err("Invalid API key", 401)
 
-    # Require payment proof (unless API-key auth succeeded above)
-    if not x_payment and api_key_record is None:
+    internal_mint_ok = _rs_internal_mint_ok(headers, path)
+    if internal_mint_ok:
+        logger.info("passport issue internal OAuth mint")
+    # Require payment proof (unless API-key or internal mint succeeded)
+    if not x_payment and api_key_record is None and not internal_mint_ok:
         return _x402_payment_required(path)
 
     settlement = None
-    if api_key_record is None:
+    if api_key_record is None and not internal_mint_ok:
         settlement = _verify_and_settle_x402_payment(x_payment, path)
         if settlement is None:
             return {

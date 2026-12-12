@@ -199,6 +199,7 @@ const HTML = `<!DOCTYPE html>
     <a class="brand" href="/"><img class="logo" src="data:image/png;base64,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" alt="RelayShield"> RelayShield</a>
     <div class="nav-links">
       <a href="#products" data-goto-tab="products">Products</a>
+      <a href="#agent-commerce" data-goto-tab="agent-commerce">Agent Commerce</a>
       <a href="#pricing" data-goto-tab="pricing">Pricing</a>
       <a href="#developers" data-goto-tab="developers">Developers</a>
       <a href="#contact" data-goto-tab="contact">Contact</a>
@@ -231,6 +232,7 @@ const HTML = `<!DOCTYPE html>
 <div class="tabbar">
   <div class="wrap tabbar-inner">
     <button class="tab active" data-tab="products" onclick="switchTab('products')">Products</button>
+    <button class="tab" data-tab="agent-commerce" onclick="switchTab('agent-commerce')">Agent Commerce</button>
     <button class="tab" data-tab="pricing" onclick="switchTab('pricing')">Pricing</button>
     <button class="tab" data-tab="developers" onclick="switchTab('developers')">Developers</button>
     <button class="tab" data-tab="contact" onclick="switchTab('contact')">Contact</button>
@@ -382,6 +384,24 @@ const HTML = `<!DOCTYPE html>
     </div>
 
 
+
+<!-- RS-AGENT-COMMERCE-TAB-2026-12-11 -->
+<section class="block panel" id="agent-commerce" data-panel="agent-commerce">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Verifiable Delegation before Online Order Checkout</h2>
+      <p>AI agents can shop. Checkout is where trust breaks. RelayShield checks bounded buyer authority, the merchant, and the tool path before money moves, then gives sellers one signed receipt.</p>
+    </div>
+    <div class="grid">
+      <div class="card"><h3>Bounded authority</h3><p>Merchant, item class, ceiling, and expiry are checked before settlement. Friction appears only on mismatch.</p></div>
+      <div class="card"><h3>Seller evidence</h3><p>Decision, reasons, hold released or retained, and evidence hash. Device fingerprinting evidence detects repeat buyer fraud offenders across orders, hash only.</p></div>
+      <div class="card"><h3>Revocation that cascades</h3><p>Revoke the passport and derived intent dies with it. The settle check fails on authority before money moves.</p></div>
+    </div>
+    <p>Benefits: increased completed orders, reduced support and manual review, shorter order hold times, reduced abandonment, and potential chargeback mitigation. Chargeback mitigation not guaranteed.</p>
+    <p>Delegated Verification with MCP Proxy Firewall plus Agent Verifiers is $109/mo. Claim limits: not identity proof, not payment authorization, and no flags found is never stated as safe.</p>
+    <p><a class="btn btn-primary btn-sm" href="https://blog.relayshield.net/2026-12-11-verifiable-delegation-before-checkout">Read the announcement and watch the demo</a> <a class="btn btn-ghost btn-sm" href="https://support.relayshield.net/">Book a pilot review</a></p>
+  </div>
+</section>
 
 <section class="block panel" id="pricing" data-panel="pricing">
   <div class="wrap">
@@ -599,7 +619,10 @@ const HTML = `<!DOCTYPE html>
       <a href="mailto:support@relayshield.net">support@relayshield.net</a>
       <!-- FOOTER-CHANGELOG-LINK-2026-11-18 -->
       <a href="/changelog">Changelog</a>
+      <a href="/etsy">Etsy app</a>
     </div>
+    <!-- RS-ETSY-DISCLAIMER-2026-12-08 -->
+    <p style="flex-basis:100%;margin:12px 0 0;">The term 'Etsy' is a trademark of Etsy, Inc. This Application uses Etsy's API, but is not endorsed or certified by Etsy.</p>
   </div>
 </footer>
 
@@ -883,6 +906,72 @@ function switchTab(name) {
   }
   window.scrollTo(0, 0);
 }
+</script>
+
+<script>
+/* RS-ATTRIBUTION-2026-12-07: first-touch signup attribution.
+   Stores channel/utm/referrer-host/landing-path only. No IP, no UA. */
+(function () {
+  var KNOWN = {
+    blog:1, landing:1, "rs-net":1, "api-developers":1, "api-landing":1,
+    "chrome-plugin":1, "telegram-bot":1, "whatsapp-bot":1, miniapp:1,
+    "mcp-registry":1, github:1, hackernews:1, reddit:1, discord:1,
+    linkedin:1, medium:1, substack:1, mastodon:1, telegram:1,
+    threads:1, devto:1, farcaster:1, directory:1, directories:1,
+    "mcp-directory":1, glama:1, smithery:1, "cursor-directory":1,
+    cline:1, shopify:1, etsy:1, "aws-marketplace":1, "x402-list":1,
+    zplatform:1, launchheat:1, producthunt:1, organic:1, referral:1,
+    partner:1, direct:1, other:1
+  };
+  var ALIAS = { "rs.net":"landing", relayshield:"landing",
+    developers:"api-developers", api:"api-developers",
+    chrome:"chrome-plugin", hn:"hackernews", "dev.to":"devto",
+    directories:"directory", listing:"directory" };
+  function clean(v){ return v ? String(v).trim().toLowerCase().slice(0,128) : null; }
+  function norm(v){ v = clean(v); if(!v) return null;
+    v = v.replace(/[\s_]+/g,"-"); return ALIAS[v] || v; }
+  function fromRef(host){
+    if(!host) return null;
+    var map = [["reddit.com","reddit"],["linkedin.com","linkedin"],
+      ["medium.com","medium"],["substack.com","substack"],["dev.to","devto"],
+      ["threads.net","threads"],["threads.com","threads"],["t.me","telegram"],
+      ["discord.com","discord"],["discord.gg","discord"],
+      ["warpcast.com","farcaster"],["farcaster.xyz","farcaster"],
+      ["news.ycombinator.com","hackernews"],["github.com","github"],
+      ["blog.relayshield.net","blog"],["api.relayshield.net","api-developers"],
+      ["chromewebstore.google.com","chrome-plugin"],
+      ["registry.modelcontextprotocol.io","mcp-registry"],
+      ["mcp.directory","mcp-directory"],["glama.ai","glama"],
+      ["smithery.ai","smithery"],["apps.shopify.com","shopify"],
+      ["etsy.com","etsy"],["aws.amazon.com","aws-marketplace"],
+      ["x402-list.com","x402-list"],["google.","organic"],
+      ["bing.com","organic"],["duckduckgo.com","organic"]];
+    for (var i=0;i<map.length;i++) if (host.indexOf(map[i][0])>=0) return map[i][1];
+    if (host.endsWith("relayshield.net")) return "landing";
+    return "referral";
+  }
+  try {
+    if (localStorage.getItem("rs_attribution")) return;
+    var q = new URLSearchParams(location.search);
+    var utmSource = norm(q.get("utm_source"));
+    var utmMedium = clean(q.get("utm_medium"));
+    var explicit = norm(q.get("channel")) || norm(q.get("ref"));
+    var host = null;
+    try { host = document.referrer ? new URL(document.referrer).hostname : null; } catch(e) {}
+    var channel = null;
+    if (explicit && KNOWN[explicit]) channel = explicit;
+    else if (utmSource && KNOWN[utmSource]) channel = utmSource;
+    else if (utmMedium === "directory" || utmMedium === "listing") channel = "directory";
+    else channel = fromRef(host) || "landing";
+    var attr = { channel: channel, utm_source: utmSource,
+      utm_medium: utmMedium, utm_campaign: clean(q.get("utm_campaign")),
+      referrer_host: host, landing_path: location.pathname.slice(0,128),
+      captured_at: new Date().toISOString() };
+    localStorage.setItem("rs_attribution", JSON.stringify(attr));
+    document.cookie = "rs_attribution=" + encodeURIComponent(JSON.stringify(attr)) +
+      "; Max-Age=7776000; Path=/; SameSite=Lax";
+  } catch(e) {}
+})();
 </script>
 </body>
 </html>
@@ -1688,6 +1777,19 @@ rs-tap-verifier,RelayShield TAP Verifier,"Standalone TAP (Trusted Agent Protocol
 rs-personal-shield,RelayShield Personal Shield,"Threat intel monitoring for Telegram and WhatsApp. RelayShield watches 147 monitored Telegram marketplaces and flags stolen credentials, stealer logs, and scam-kit activity tied to you. Alerts via the Telegram and WhatsApp bots.",https://relayshield.net,RelayShield,RelayShield LLC,https://relayshield.net/relayshield-logo.png,in_stock,14.99 USD,US,US
 `;
 
+// RS-ETSY-DISCLAIMER-2026-12-08: dedicated Etsy application page.
+const ETSY_HTML = `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RelayShield for Etsy - RelayShield</title></head>
+<body style="font-family:system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;line-height:1.6;">
+<h1>RelayShield for Etsy</h1>
+<p>RelayShield Seller Agent Security helps Etsy sellers who use AI agents to help run their shops. The seller connects their Etsy shop with OAuth, receives a RelayShield Firewall tenant, and points their agent at the Firewall. The Firewall screens the agent's tool calls before they execute.</p>
+<p>Etsy API data is used only as shop context for the connected seller: shop and listings are shown in the RelayShield console. The app is read-only in v1. It does not create, edit, or delete listings, does not write receipts or tracking, does not touch Etsy checkout or Etsy buyer payments, and does not screen Etsy buyers or Etsy orders for fraud.</p>
+<p><strong>The term 'Etsy' is a trademark of Etsy, Inc. This Application uses Etsy's API, but is not endorsed or certified by Etsy.</strong></p>
+<p>Support: <a href="mailto:support@relayshield.net">support@relayshield.net</a> &middot; <a href="/">relayshield.net</a></p>
+</body></html>`;
+
 // CHANGELOG-ROUTE-2026-11-18
 // CHANGELOG-V2-2026-11-18
 const CHANGELOG_HTML = `<!DOCTYPE html>
@@ -1783,6 +1885,8 @@ const CHANGELOG_HTML = `<!DOCTYPE html>
 <li>relayshield-screen CLI and GitHub Action, 2026-11-29: a free local CLI that screens an MCP server URL, link, wallet, or email against the RelayShield corpus, with a GitHub Action for CI. Version 0.1.0 is live on PyPI (<code>pip install relayshield-screen</code>); it defaults to the keyless free server, no API key needed.</li>
 <li>OAuth verify-only endpoint, 2026-11-28: <code>POST /api/provisioning/auth/verify</code> checks console credentials and returns 200 or 401 without minting a session, so OAuth logins no longer create a console session as a side effect.</li>
 <li>Serverdex listing badge in the site footer, 2026-11-28: the RelayShield Firewall badge now sits in the relayshield.net footer after the PromptFrenzy badge, linking to the Serverdex listing. Re-added after the live footer lost it.</li>
+<!-- CHANGELOG-DEC5-8-2026-12-08 -->
+<li>Firewall demo video, 2026-12-07: the fake MCP servers blog post now links the 75-second demo showing a lookalike server flagged and quarantined before its first tool call.</li>
 </ul>
 <h3>Changed</h3>
 <ul><li>None yet.</li></ul>
@@ -1841,6 +1945,7 @@ const CHANGELOG_HTML = `<!DOCTYPE html>
 <ul>
 <li>Buyer screening API: <code>POST /v1/buyer-screen</code> (keyless) for the Shopify Buyer Fraud app. Screens buyer email, IP, addresses, and account signals against the TI corpus; flag-only verdict (high/medium/unknown) with a score and per-signal evidence. No paid upstream calls in v1. Endpoint live and verified 2026-11-17.</li>
 <li>Shopify Buyer Fraud app: buyer screening at checkout and account creation, $29/month with 100 free screenings. Build complete 2026-11-17; app awaits Partner Dashboard setup and install on the dev store.</li>
+<li>Shopify Flow template resubmitted, 2026-12-07: the Hold an order for review workflow template was rebuilt in the Flow editor per auditor feedback and a new app version deployed for review.</li>
 </ul>
 <h3>Changed</h3>
 <ul><li>None yet.</li></ul>
@@ -1869,6 +1974,10 @@ const CHANGELOG_HTML = `<!DOCTYPE html>
 <li>x402 pay-as-you-go screening APIs at <code>api.relayshield.net</code>: 39 paid routes, settled through Coinbase CDP and PayAI (counterparty-screen $0.10, pin-check $0.02, and 37 more). Listed on x402List with Payment-ready status.</li>
 <li>Poppy discovery file published at <code>relayshield.net/.well-known/poppy.json</code> (2026-11-17): protocol_version 1.0, OpenAPI and MCP endpoints, discovery-only (no auth block yet).</li>
 <li>Site copy fix, 2026-11-28: relayshield.net copy that still read 144 monitored marketplaces now reads 145 everywhere, matching the live corpus figure.</li>
+<li>Telegram alert thresholds, 2026-12-06: FRAX and LUSD depeg warnings and gas alerts now use tuned warn and critical levels with hysteresis and a 6-hour cooldown, reducing repeat alerts.</li>
+<li>AWS Marketplace Agentic Commerce payment verification, 2026-12-06: the x402 quote endpoint now verifies AWS Marketplace payment tokens, binds them to the signed quote, and rejects replayed payments. Counterparty screening is offered at $0.10 per request through signed x402 quotes.</li>
+<li>Etsy shop linking fix, 2026-12-07: connecting an Etsy shop now links it to the RelayShield tenant automatically through a service binding, with no manual step.</li>
+<li>Signup attribution, 2026-12-07 to 2026-12-08: first-touch channel attribution is captured on the landing page and stored on monitored-email records, so weekly metrics can report which channel a signup came from. No IP address or user agent is stored.</li>
 </ul>
 <h3>Changed</h3>
 <ul><li>None yet.</li></ul>
@@ -1967,6 +2076,12 @@ if (url.pathname === "/healthz") {
     // clear error naming any missing variable. The DynamoDB table
     // relayshield_etsy_tokens must be provisioned before this works end
     // to end.
+    if (url.pathname === "/etsy") {
+      return new Response(ETSY_HTML, {
+        status: 200,
+        headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=3600" },
+      });
+    }
     if (url.pathname === "/etsy/oauth/start") {
       return handleEtsyStart(request, env);
     }

@@ -114,6 +114,7 @@ import relayshield_passport as _passport
 # (the policy file); the relayshield_* name is load-bearing for the
 # deploy import walk, same as the passport module above.
 import relayshield_intent_binding as _intent_binding
+import relayshield_delegation_receipt as _dv_receipt
 
 # Corpus cross-correlation for verdicts ("seen in N criminal marketplaces,
 # linked to M wallets, kit family X"). Lazy boto3 inside; packaged into the
@@ -316,6 +317,7 @@ X402_V2_ENABLED_PATHS: set[str] = {
     # returning v1 challenges because they were never added here.
     "/v1/payg/counterparty-screen",
     "/v1/payg/pin-check",
+    "/v1/delegation/receipt",
 }
 
 # Intent binding (staged 2026-10-23, finished 2026-10-24 -- NOT
@@ -382,6 +384,7 @@ PAYG_PRICE_UNITS: dict[str, int] = {
     # at $0.10/call, scamkit-match parity).
     "/v1/payg/intent-bind":          INTENT_BIND_PRICE_UNITS_PLACEHOLDER,
     "/v1/payg/intent-settle-check":  INTENT_SETTLE_CHECK_PRICE_UNITS_PLACEHOLDER,
+    "/v1/delegation/receipt":       100000,   # $0.10 PAYG, included in $109 bundle rail
     "/v1/passport/issue":           500000,   # $0.50 — signed agent reputation passport issuance (KMS-signed, registered for status/revocation)
 }
 
@@ -15892,6 +15895,7 @@ def handle_payg_request(path: str, method: str, event: dict) -> dict:
         # Agent passport issuance (added 2026-10-22): admitted to this
         # dispatcher by the passport branch in lambda_handler.
         "/v1/passport/issue":           handle_passport_issue,
+        "/v1/delegation/receipt":       handle_delegation_receipt,
     }
     handler = payg_routes.get(path)
     if not handler:
@@ -15911,6 +15915,11 @@ def handle_payg_request(path: str, method: str, event: dict) -> dict:
             return _phone_rep_429(PHONE_REP_PAYER_HOURLY_CAP, "payer address")
 
     params = _body(event)
+    if path == "/v1/delegation/receipt":
+        if api_key_record is not None and not api_key_record.get("verifiers_access"):
+            return _err("This API key does not carry the verifiers entitlement.", 403)
+        if settlement is not None:
+            params["_settlement_payer"] = settlement.get("payer", "")
     try:
         result = handler(params)
     except Exception as exc:
@@ -19929,6 +19938,9 @@ def _bind_core(params: dict, tenant_id: str, rail_default: str,
     # session check.
     if not passport_id:
         passport_id = str(params.get("passport_id") or "")
+    _dv_approval, _dv_error = _dv_validate_bind_approval(params)
+    if _dv_error is not None:
+        return _dv_error
     binder = _intent_binder(
         tenant_id=tenant_id, rail=rail,
         console_tenant_id=console_tenant_id, location_id=location_id,
@@ -19956,7 +19968,17 @@ def _bind_core(params: dict, tenant_id: str, rail_default: str,
         # registry could never be consumed exactly once.
         logger.exception("intent binding issuance failed: %s", exc)
         return _err("The binding could not be registered, so it was not issued.", 500)
-    return _ok({"binding": binding.to_dict()}, 201)
+    data = {"binding": binding.to_dict()}
+    if _dv_approval is not None:
+        try:
+            data["delegation_approval"] = _dv_mint_bind_approval(
+                binding, tenant_id, _dv_approval, passport_id)
+        except Exception as exc:
+            logger.exception("delegation approval mint failed: %s", exc)
+            return _err("Binding registered as %s but the delegation "
+                        "approval could not be minted; receipts for "
+                        "it will fail closed." % binding.binding_id, 500)
+    return _ok(data, 201)
 
 
 def _binding_parent_status(binding_id: str, tenant_id: str):
@@ -20194,6 +20216,165 @@ def handle_metered_intent_settle_check(params: dict, key_record: dict) -> dict:
     """Metered twin of /v1/payg/intent-settle-check."""
     params = params or {}
     return _settle_core(params, tenant_id=key_record["api_key"])
+
+
+
+
+# RS-DV-RECEIPT-FULL-2026-12-13 production delegation receipt.
+# SCITT-aligned fields only, not SCITT compliant. Classical P-384, no PQ.
+# Approval rides intent-bind (params.delegation_approval), KMS-signed
+# sidecar on the binding item; receipt consumes the binding atomically
+# with per-stream sequence allocation in one DynamoDB transaction.
+# Hash-only receipt retention, 13 months. Bundle: verifiers_access key.
+# PAYG: $0.10 x402, tenant is the settlement payer (never body-asserted).
+
+def _dv_kms_key_id():
+    return os.environ.get(_dv_receipt.KMS_KEY_ENV, "")
+
+
+def _dv_sign_bytes(message: bytes) -> str:
+    resp = kms_client.sign(KeyId=_dv_kms_key_id(), Message=message,
+                           MessageType="RAW",
+                           SigningAlgorithm="ECDSA_SHA_384")
+    return base64.b64encode(resp["Signature"]).decode()
+
+
+def _dv_verify_bytes(message: bytes, signature_b64: str) -> bool:
+    try:
+        resp = kms_client.verify(
+            KeyId=_dv_kms_key_id(), Message=message, MessageType="RAW",
+            Signature=base64.b64decode(signature_b64),
+            SigningAlgorithm="ECDSA_SHA_384")
+        return bool(resp.get("SignatureValid"))
+    except Exception:
+        return False
+
+
+def _dv_sign_receipt(evidence_hash: str) -> dict:
+    return {"alg": "ECDSA_SHA_384", "kid": _dv_kms_key_id(),
+            "sig": _dv_sign_bytes(evidence_hash.encode())}
+
+
+def _dv_passport_status(passport_id: str) -> str:
+    data = _buyer_screen_response_data(handle_passport_status(passport_id))
+    if data is None:
+        return "unavailable"
+    status = str(data.get("status") or "unavailable")
+    return status if status in ("active", "revoked", "expired",
+                                "not_found") else "unavailable"
+
+
+def _dv_screen_counterparty(value: str):
+    value = (value or "").strip()
+    if re.fullmatch(r"0x[0-9a-fA-F]{40}", value):
+        data = _buyer_screen_response_data(
+            handle_counterparty_screen({"address": value}))
+        if data is None:
+            return [], True
+        if data.get("risk_level") == "UNKNOWN":
+            return [], True
+        flags = list(data.get("risk_flags") or [])
+        return (["counterparty_flagged"] if flags else []), False
+    result = _CorpusCounterpartyScreener().screen_counterparty(value, {})
+    if not result.evaluated:
+        return [], True
+    return (["counterparty_flagged"] if result.flagged else []), False
+
+
+def _dv_screen_tool(endpoint: str, tool_id: str):
+    # Firewall layer in this Lambda is the TI corpus screen of the tool
+    # endpoint host (mcp-registry-risk lives in the agentic Lambda; no
+    # quarantine registry is reachable here, so flagged corpus presence
+    # is the quarantine signal and an unevaluated screen fails closed).
+    host = ""
+    if endpoint:
+        host = urllib.parse.urlsplit(
+            endpoint if "://" in endpoint else "https://" + endpoint
+        ).hostname or ""
+    value = host or tool_id
+    if not value or "." not in value:
+        return False, True
+    result = _CorpusCounterpartyScreener().screen_counterparty(value, {})
+    if not result.evaluated:
+        return False, True
+    return bool(result.flagged), False
+
+
+def _dv_validate_bind_approval(params: dict):
+    """(clean_or_None, error_response_or_None) before binding creation."""
+    raw = params.get("delegation_approval")
+    if raw is None:
+        return None, None
+    if not _dv_kms_key_id():
+        return None, _err("Delegation receipt approval is not configured "
+                          "on this deployment.", 503)
+    try:
+        amount_minor = _intent_binding.to_minor_units(
+            str(params.get("amount") or ""), str(params.get("currency") or ""))
+    except Exception:
+        amount_minor = None
+    clean, error = _dv_receipt.validate_delegation_approval(
+        raw, amount_minor=amount_minor)
+    if error:
+        return None, _err(error, 400)
+    return clean, None
+
+
+def _dv_mint_bind_approval(binding, tenant_id: str, approval,
+                           passport_id: str):
+    return _dv_receipt.mint_approval_sidecar(
+        bindings_table=dynamodb.Table(INTENT_BINDINGS_TABLE),
+        binding_record=binding.record, tenant_id=tenant_id,
+        approval=approval, passport_id=passport_id, sign=_dv_sign_bytes)
+
+
+def handle_delegation_receipt(params: dict, key_record: dict = None) -> dict:
+    """POST /v1/delegation/receipt. Bundle rail passes key_record;
+    PAYG rail injects _settlement_payer after x402 settlement."""
+    params = dict(params or {})
+    if not _dv_kms_key_id():
+        return _err("Delegation receipt is not configured on this "
+                    "deployment.", 503)
+    if key_record is not None:
+        tenant_id = key_record["api_key"]
+    else:
+        payer = str(params.pop("_settlement_payer", "") or "")
+        if not payer:
+            return _err("Settlement payer unavailable; receipt tenant "
+                        "cannot be established.", 503)
+        tenant_id = _intent_binding.canonical_identifier(payer)
+        params.setdefault("payer", payer)
+    receipts_name = os.environ.get(
+        _dv_receipt.RECEIPTS_TABLE_ENV, _dv_receipt.DEFAULT_RECEIPTS_TABLE)
+    binder = _intent_binder(tenant_id=tenant_id, rail="")
+    if binder is None:
+        return _err("Intent binding is not configured on this deployment.",
+                    503)
+    deps = {
+        "bindings_table": dynamodb.Table(INTENT_BINDINGS_TABLE),
+        "receipts_table": dynamodb.Table(receipts_name),
+        "bindings_table_name": INTENT_BINDINGS_TABLE,
+        "receipts_table_name": receipts_name,
+        "transact": lambda items: boto3.client(
+            "dynamodb", region_name="us-east-1").transact_write_items(
+                TransactItems=items),
+        "get_binding": binder.get_binding,
+        "verify_approval": _dv_verify_bytes,
+        "sign_receipt": _dv_sign_receipt,
+        "passport_status": _dv_passport_status,
+        "screen_counterparty": _dv_screen_counterparty,
+        "screen_tool": _dv_screen_tool,
+        "canonicalize": _intent_binding.canonical_identifier,
+    }
+    try:
+        status, data = _dv_receipt.issue_receipt(
+            params, tenant_id=tenant_id, deps=deps)
+    except _dv_receipt.ReceiptError as exc:
+        return _err(str(exc), exc.status)
+    except Exception as exc:
+        logger.exception("delegation receipt failed: %s", exc)
+        return _err("Delegation receipt could not be issued.", 500)
+    return _ok(data, status)
 
 
 def lambda_handler(event: dict, context) -> dict:
@@ -20580,6 +20761,13 @@ def lambda_handler(event: dict, context) -> dict:
     # Agent passport routes (added 2026-10-22). Issue is x402 pay-per-call
     # like the routes above but lives outside /v1/payg/, so it is admitted
     # to the PAYG dispatcher explicitly; check and status are free.
+    if method == "POST" and path == "/v1/delegation/receipt":
+        _vh = event.get("headers") or {}
+        _vk = _header(_vh, "X-RS-API-KEY") or _header(_vh, "X-API-Key")
+        _vr = _verify_rs_api_key(_vk) if _vk else None
+        if _vr and _vr.get("verifiers_access"):
+            return handle_delegation_receipt(_body(event), _vr)
+        return handle_payg_request(path, method, event)
     if path == "/v1/passport/issue":
         return handle_payg_request(path, method, event)
     if method == "POST" and path == "/v1/passport/check":

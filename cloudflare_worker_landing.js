@@ -212,7 +212,7 @@ const HTML = `<!DOCTYPE html>
   <div class="wrap">
     <span class="kicker">Identity Security for the Agentic AI Era</span>
     <h1>Identity Security, Threat Monitoring and <span class="accent">Intelligence</span> for the Agentic AI Era</h1>
-    <p class="sub">AI agents transact, browse, and call tools on your behalf. RelayShield verifies who is acting, screens what they touch, and watches the threat landscape behind them. Built on a live corpus of 930K+ threat indicators across 166 monitored Telegram marketplaces.</p>
+    <p class="sub">AI agents transact, browse, and call tools on your behalf. RelayShield verifies who is acting, screens what they touch, and watches the threat landscape behind them. Built on a live corpus of 975K+ threat indicators across 166 monitored Telegram marketplaces.</p>
     <div class="hero-ctas">
       <a class="btn btn-primary" href="https://api.relayshield.net/developers">Get API access</a>
       <a class="btn btn-ghost" href="#products" data-goto-tab="products">Explore products</a>
@@ -1974,7 +1974,7 @@ const CHANGELOG_HTML = `<!DOCTYPE html>
 <p>Changes that span products: the threat-intelligence corpus, the x402 pay-as-you-go APIs, and the shared screening services both products run on.</p>
 <h3>Added</h3>
 <ul>
-<li>Threat-intelligence corpus: 166 monitored Telegram marketplaces, 975K+ indicators, 14.7M citations, 5,235 ransomware victim records (live figures, updated 2026-11-30). Both the MCP Proxy Firewall and the Shopify apps screen against this corpus.</li>
+<li>Threat-intelligence corpus: 166 monitored Telegram marketplaces, 975K+ indicators, 14.7M citations, 5,235 ransomware victim records (live figures, updated 2026-12-14). Both the MCP Proxy Firewall and the Shopify apps screen against this corpus.</li>
 <li>x402 pay-as-you-go screening APIs at <code>api.relayshield.net</code>: 39 paid routes, settled through Coinbase CDP and PayAI (counterparty-screen $0.10, pin-check $0.02, and 37 more). Listed on x402List with Payment-ready status.</li>
 <li>Poppy discovery file published at <code>relayshield.net/.well-known/poppy.json</code> (2026-11-17): protocol_version 1.0, OpenAPI and MCP endpoints, discovery-only (no auth block yet).</li>
 <li>Site copy fix, 2026-11-28: relayshield.net copy that still read 144 monitored marketplaces now reads 145 everywhere, matching the live corpus figure.</li>

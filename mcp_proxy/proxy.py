@@ -36,6 +36,7 @@ from .telemetry import Telemetry
 from .verdicts import VerdictSigner, content_hash_of
 from .risk_profile import consult_profile, resolve_profile
 from .citations import citations_for_verdict
+from .egress import forward_jsonrpc_guarded
 from .fingerprint import FingerprintStore, fingerprint_for_request, denylist_token_ok
 
 log = logging.getLogger(__name__)
@@ -46,20 +47,15 @@ ERR_SERVER_QUARANTINED = -32002
 
 
 def _forward_jsonrpc(upstream_url: str, payload: dict, timeout: float = 30.0) -> dict:
-    """Forward a JSON-RPC payload to the upstream server."""
-    data = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(
-        upstream_url,
-        data=data,
-        headers={"Content-Type": "application/json", "Accept": "application/json, text/event-stream"},
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        raw = resp.read()
-    if not raw.strip():
-        return {}
-    return json.loads(raw)
+    """Forward a JSON-RPC payload to the upstream server.
 
+    RS-SSRF-EGRESS-2026-12-14: egress goes through the SSRF guard
+    (private/localhost/link-local/metadata blocked, DNS rebinding
+    recheck with pinned connection, allowlist via
+    MCP_PROXY_EGRESS_ALLOWLIST). EgressBlocked propagates to the
+    caller, which already maps forward failures to an error reply.
+    """
+    return forward_jsonrpc_guarded(upstream_url, payload, timeout=timeout)
 
 def _error_response(req_id, code: int, message: str, data=None) -> dict:
     err = {"code": code, "message": message}
@@ -821,6 +817,11 @@ class ProxyHandler(BaseHTTPRequestHandler):
                 ttl = 60
         entry = cache.get(cache_key)
         if entry and (now - entry.get("fetched_at", 0) < ttl):
+            _red = entry.get("redaction") or {}
+            _scr = getattr(self.server, "screener", None)
+            if _scr is not None and isinstance(_red, dict):
+                _scr.redaction_enabled = _red.get("enabled") is True
+                _scr.redaction_types = _red.get("types") if isinstance(_red.get("types"), dict) else {}
             return entry.get("policy") or {}
         policies = getattr(self.server, "tenant_policies", None) or {}
         last_good = policies.get(cache_key)
@@ -874,7 +875,7 @@ class ProxyHandler(BaseHTTPRequestHandler):
                 self.server.tenant_policy_errors = errors
             errors[cache_key] = str(exc)
             return last_good
-        cache[cache_key] = {"policy": policy, "fetched_at": now, "error": None}
+        cache[cache_key] = {"policy": policy, "fetched_at": now, "error": None, "redaction": (data.get("data", data).get("redaction") if isinstance(data, dict) and isinstance(data.get("data", data), dict) else {})}
         if not hasattr(self.server, "tenant_policies") or self.server.tenant_policies is None:
             self.server.tenant_policies = {}
         self.server.tenant_policies[cache_key] = policy
@@ -1109,6 +1110,11 @@ class ProxyHandler(BaseHTTPRequestHandler):
         # preserving dedicated per-SMB behavior.
         _tenant_policy = {}
         _session_for_mode = store.get(session_key) or {}
+        # PII-PROPAGATION-2026-12-13 dedicated tenant fallback
+        if not _session_for_mode.get("tenant_verified"):
+            _ded = os.environ.get("MCP_PROXY_DEDICATED_TENANT_ID", "").strip()
+            if _ded:
+                _session_for_mode = dict(_session_for_mode, tenant_id=_ded, console_tenant_id=_ded, tenant_verified=True)
         if _session_for_mode.get("tenant_verified") and _session_for_mode.get("tenant_id"):
             _fetched_policy = self._fetch_tenant_policy(_session_for_mode)
             # Context-engine item 1: resolve and consult the tenant

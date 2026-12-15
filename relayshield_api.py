@@ -3645,6 +3645,60 @@ def _reserved_domain_result(domain: str, matched: str) -> dict:
 
 
 # ---------------------------------------------------------------------------
+# SHARED-SERVICE DOMAIN SUPPRESSION  (added 2026-12-14)
+# RS-SHARED-SERVICE-SUPPRESSION-2026-12-14
+# ---------------------------------------------------------------------------
+# Ubiquitous shared-service domains appear inside criminal material as
+# links, redirects, placeholders and brand references, so the corpus
+# legitimately holds rows keyed on the bare domain. Domain-level
+# inheritance then flags google.com itself (confirmed live 2026-12-14:
+# google, github, microsoft, apple and amazon all FLAGGED, IOC
+# corpus=True, exit 1; google.com was UNKNOWN on 2026-11-29 and
+# 2026-12-03). That is a false accusation against the domain, and the
+# first target a new CLI/Action user tries.
+#
+# Suppression is DOMAIN-LEVEL ONLY and corpus-only:
+#   - exact registrable domain (and its www. host) skips the
+#     domain-level corpus query in _assess_domain;
+#   - subdomains are NOT suppressed: evil.google.com still gets its own
+#     corpus query and flags if a row names it;
+#   - an exact malicious URL on a listed domain still flags via
+#     _url_corpus_lookup, label or no label;
+#   - Safe Browsing (domain and exact-URL) and RDAP age still run.
+# This is a maintained list, not a one-off: add a domain only with a
+# live control-set result showing the bare domain flagging, never on
+# reputation alone. Verdict ceiling is unchanged: "no flags found" /
+# unknown, never "safe".
+_SHARED_SERVICE_DOMAINS = frozenset({
+    "google.com",
+    "github.com",
+    "microsoft.com",
+    "apple.com",
+    "amazon.com",
+    "bbc.com",
+})
+
+
+def _shared_service_domain(domain: str) -> str:
+    """The shared-service domain this host IS, or "".
+
+    Exact registrable domain and its www. host only. A subdomain
+    (accounts.google.com, evil.github.com) returns "" so it keeps its
+    own corpus query. Ports stripped; case-insensitive. Pure: never
+    raises, never touches the network."""
+    d = (domain or "").strip().lower().rstrip(".")
+    if not d or d.startswith("["):
+        return ""
+    if ":" in d and d.count(":") == 1:
+        host, _, port = d.partition(":")
+        if port.isdigit():
+            d = host
+    if d.startswith("www."):
+        d = d[4:]
+    return d if d in _SHARED_SERVICE_DOMAINS else ""
+
+
+# ---------------------------------------------------------------------------
 # CORPUS-MISS LOOKALIKE HEURISTIC  (added 2026-10-01)
 # ---------------------------------------------------------------------------
 # The corpus-miss path used to end in silence: no rows, no flag. The
@@ -3762,7 +3816,8 @@ def _assess_domain(domain: str, gsb_flagged: bool) -> dict:
     """
     reasons: list[str] = []
     signals = {"ioc_corpus": False, "safe_browsing": False,
-               "domain_age_days": None, "lookalike": ""}
+               "domain_age_days": None, "lookalike": "",
+               "shared_service_suppressed": ""}
     reserved = _reserved_documentation_domain(domain)
     if reserved:
         return _reserved_domain_result(domain, reserved)
@@ -3770,23 +3825,31 @@ def _assess_domain(domain: str, gsb_flagged: bool) -> dict:
         return {"flagged": False, "reasons": reasons, "signals": signals,
                 "malware_families": []}
 
+    # Shared-service suppression (2026-12-14): the bare domain does not
+    # inherit corpus rows that quote it inside criminal material. Only
+    # this domain-level corpus query is skipped; Safe Browsing and RDAP
+    # below still run, subdomains never reach this branch, and an exact
+    # malicious URL still flags in the caller via _url_corpus_lookup.
+    shared = _shared_service_domain(domain)
+    signals["shared_service_suppressed"] = shared
     ioc_items: list = []
-    try:
-        table = dynamodb.Table(INTEL_IOCS_TABLE)
-        resp = table.query(
-            KeyConditionExpression=boto3.dynamodb.conditions.Key("ioc_value").eq(domain),
-            FilterExpression=boto3.dynamodb.conditions.Attr("ioc_type").is_in(["domain", "url"]),
-            Limit=5,
-        )
-        ioc_items = resp.get("Items") or []
-        if ioc_items:
-            reasons.append("this domain appears in RelayShield's criminal IOC corpus")
-            signals["ioc_corpus"] = True
-    except Exception as exc:
-        logger.warning("Heuristic IOC lookup failed domain=%s: %s", domain, exc)
+    if not shared:
+        try:
+            table = dynamodb.Table(INTEL_IOCS_TABLE)
+            resp = table.query(
+                KeyConditionExpression=boto3.dynamodb.conditions.Key("ioc_value").eq(domain),
+                FilterExpression=boto3.dynamodb.conditions.Attr("ioc_type").is_in(["domain", "url"]),
+                Limit=5,
+            )
+            ioc_items = resp.get("Items") or []
+            if ioc_items:
+                reasons.append("this domain appears in RelayShield's criminal IOC corpus")
+                signals["ioc_corpus"] = True
+        except Exception as exc:
+            logger.warning("Heuristic IOC lookup failed domain=%s: %s", domain, exc)
     malware_families = _ioc_malware_labels(ioc_items)
 
-    if not ioc_items:
+    if not ioc_items and not shared:
         # Corpus-miss path only: a brand-lookalike resemblance is the one
         # conservative signal available when the corpus is silent.
         brand = _lookalike_brand_hit(domain)
@@ -3845,9 +3908,11 @@ def _heuristic_url_check(url: str) -> dict:
                             _redact(url, "url"), exc)
     out = _assess_domain(domain, gsb)
     # URL-level attribution: a trending-threat URL is keyed in the corpus by
-    # its full ioc_value, which the domain query above cannot see.
-    url_fams = _url_malware_families(url)
-    if url_fams:
+    # its full ioc_value, which the domain query above cannot see. The hit
+    # itself flags, label or no label: this is also what keeps an exact
+    # malicious URL on a suppressed shared-service domain flagging.
+    url_hit, url_fams = _url_corpus_lookup(url)
+    if url_hit:
         # Case-insensitive dedupe across the two queries: the domain row and
         # the URL row may spell the same family differently.
         merged: list[str] = []
@@ -3858,35 +3923,65 @@ def _heuristic_url_check(url: str) -> dict:
                 seen_m.add(k)
                 merged.append(f)
         out["malware_families"] = sorted(merged, key=str.lower)
-        if not out["flagged"]:
-            out["flagged"] = True
+        out["flagged"] = True
+        if "this URL appears in RelayShield's criminal IOC corpus" \
+                not in out["reasons"]:
             out["reasons"] = [*out["reasons"],
                               "this URL appears in RelayShield's criminal IOC corpus"]
-            out["signals"]["ioc_corpus"] = True
+        out["signals"]["ioc_corpus"] = True
     return out
+
+
+def _url_corpus_lookup(url: str) -> tuple[bool, list[str]]:
+    """(hit, malware families) for a full URL in the IOC corpus.
+
+    The intel IOC table keys URL rows by their complete ioc_value, so a
+    domain-level query never sees them. The hit is reported separately
+    from the labels: a row with no malware label is still a corpus hit
+    and must still flag (2026-12-14, shared-service suppression relies
+    on this for exact malicious URLs on listed domains). Scheme and
+    trailing-slash spellings of the same URL are tried, because ingest
+    and the submitter rarely agree on either. Never raises: returns
+    (False, []) when the table is unreachable or nothing matches.
+    """
+    url = (url or "").strip()
+    if not url:
+        return False, []
+    variants = [url]
+    if url.startswith("https://"):
+        variants.append("http://" + url[len("https://"):])
+    elif url.startswith("http://"):
+        variants.append("https://" + url[len("http://"):])
+    variants += [v[:-1] if v.endswith("/") and len(v) > 1 else v + "/"
+                 for v in list(variants)]
+    seen: set[str] = set()
+    try:
+        table = dynamodb.Table(INTEL_IOCS_TABLE)
+        for variant in variants:
+            if variant in seen:
+                continue
+            seen.add(variant)
+            resp = table.query(
+                KeyConditionExpression=boto3.dynamodb.conditions.Key("ioc_value").eq(variant),
+                FilterExpression=boto3.dynamodb.conditions.Attr("ioc_type").eq("url"),
+                Limit=5,
+            )
+            items = resp.get("Items") or []
+            if items:
+                return True, _ioc_malware_labels(items)
+    except Exception as exc:
+        logger.warning("URL corpus lookup failed url=%s: %s", url[:80], exc)
+    return False, []
 
 
 def _url_malware_families(url: str) -> list[str]:
     """Malware families attributed to a full URL by the IOC corpus.
 
-    The intel IOC table keys URL rows by their complete ioc_value, so a
-    domain-level query never sees them. Enrichment only: never raises,
-    returns [] when the table is unreachable or nothing matches.
+    Enrichment only: never raises, returns [] when the table is
+    unreachable or nothing matches. See _url_corpus_lookup for the
+    hit-without-label case.
     """
-    url = (url or "").strip()
-    if not url:
-        return []
-    try:
-        table = dynamodb.Table(INTEL_IOCS_TABLE)
-        resp = table.query(
-            KeyConditionExpression=boto3.dynamodb.conditions.Key("ioc_value").eq(url),
-            FilterExpression=boto3.dynamodb.conditions.Attr("ioc_type").eq("url"),
-            Limit=5,
-        )
-        return _ioc_malware_labels(resp.get("Items"))
-    except Exception as exc:
-        logger.warning("URL malware-attribution lookup failed url=%s: %s", url[:80], exc)
-        return []
+    return _url_corpus_lookup(url)[1]
 
 
 def _domain_malware_families(domain: str) -> list[str]:
@@ -3992,6 +4087,25 @@ def _heuristic_url_check_many(urls: list) -> dict:
                                ["Google Safe Browsing flags this exact link"],
                     "signals": {**(result.get("signals") or {}), "safe_browsing": True},
                 }
+            if _shared_service_domain(d) and not result.get("flagged"):
+                # Domain-level corpus was suppressed for this host; an
+                # exact malicious URL on it must still flag, and must
+                # not leak onto sibling URLs sharing assessed[d].
+                url_hit, url_fams = _url_corpus_lookup(u)
+                if url_hit:
+                    merged = list(result.get("malware_families") or [])
+                    for f in url_fams:
+                        if f.lower() not in {m.lower() for m in merged}:
+                            merged.append(f)
+                    result = {
+                        "flagged": True,
+                        "reasons": list(result.get("reasons") or []) +
+                                   ["this URL appears in RelayShield's "
+                                    "criminal IOC corpus"],
+                        "signals": {**(result.get("signals") or {}),
+                                    "ioc_corpus": True},
+                        "malware_families": sorted(merged, key=str.lower),
+                    }
             out[u] = result
         else:
             # Unfinished or unparseable. NOT a clean result.
@@ -15790,9 +15904,9 @@ def _rs_internal_mint_ok(headers, path):
                     raw = parsed.get("internal_mint_secret") or parsed.get("secret") or raw
             except Exception:
                 pass
-            _RS_INTERNAL_MINT_CACHE[name] = raw
+            _RS_INTERNAL_MINT_CACHE[name] = raw.strip() if isinstance(raw,str) else raw
         import hmac as _hmac
-        return _hmac.compare_digest(got, _RS_INTERNAL_MINT_CACHE[name])
+        return _hmac.compare_digest(got.strip(), _RS_INTERNAL_MINT_CACHE[name])
     except Exception:
         logger.warning("internal mint verification failed closed")
         return False

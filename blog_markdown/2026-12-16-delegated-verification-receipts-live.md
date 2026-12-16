@@ -1,7 +1,5 @@
 # Delegated Verification Receipts Are Live
 
-Disclosure: I run RelayShield.
-
 An AI agent can arrive at checkout with a credential, a session, and a confident claim that the buyer approved the purchase. That is not proof. It does not prove the approval covered this merchant, this amount, this expiry window, or this tool path. It does not prove the approval has not already been used.
 
 RelayShield Delegated Verification receipts are now live in production.

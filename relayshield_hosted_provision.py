@@ -46,7 +46,7 @@ What it does, in order:
        relayshield/hosted/<tenant-id> with {proxy_token, license_key,
        api_key}. The api_key is empty for now.
     5. Allocate an Elastic IP.
-    6. Launch a t3.micro from ami-02163c3eefea6a447 with the substituted
+    6. Launch a t3.micro from ami-0ed86f5c88df9c2a8 with the substituted
        user-data, wait for it to reach running, then associate the
        Elastic IP. (Associate must run after the instance is running;
        it fails on a pending instance.)
@@ -106,7 +106,7 @@ from botocore.exceptions import ClientError
 REGION = "us-east-1"
 REGISTRY_TABLE = "relayshield_hosted_proxies"
 
-AMI_ID = "ami-02163c3eefea6a447"
+AMI_ID = "ami-0ed86f5c88df9c2a8"
 INSTANCE_TYPE = "t3.micro"
 KEY_PAIR_NAME = "relayshield-hosted-support"
 SECURITY_GROUP_ID = "sg-02553fdf6c3bb26ee"
@@ -569,7 +569,7 @@ def _public_result(record):
 
 USER_DATA_TEMPLATE = r"""#!/bin/bash
 # RelayShield hosted MCP Proxy Firewall: first-boot user-data.
-# Runs once via cloud-init on a fresh instance from ami-02163c3eefea6a447.
+# Runs once via cloud-init on a fresh instance from ami-0ed86f5c88df9c2a8.
 # Template: the provisioning Lambda (Step 3) substitutes __TENANT_ID__,
 # __SUBDOMAIN__, __SECRET_NAME__, and __UPSTREAM_URL__ at launch time.
 # For the Step 2 throwaway test, substitute them with sed before launching.

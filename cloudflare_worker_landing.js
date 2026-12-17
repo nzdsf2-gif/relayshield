@@ -1887,6 +1887,8 @@ const CHANGELOG_HTML = `<!DOCTYPE html>
 <li>Serverdex listing badge in the site footer, 2026-11-28: the RelayShield Firewall badge now sits in the relayshield.net footer after the PromptFrenzy badge, linking to the Serverdex listing. Re-added after the live footer lost it.</li>
 <!-- CHANGELOG-DEC5-8-2026-12-08 -->
 <li>Firewall demo video, 2026-12-07: the fake MCP servers blog post now links the 75-second demo showing a lookalike server flagged and quarantined before its first tool call.</li>
+<!-- CHANGELOG-DEC16-2026-12-16 -->
+<li>Delegated Verification receipts live, 2026-12-16: <code>POST /v1/delegation/receipt</code> issues a signed, hash-only receipt binding merchant, ceiling, item class, expiry, and tool identity/version/manifest hash, with sequence and hash-chain fields. Included in the Firewall + Verifiers bundle, $0.10 pay-as-you-go standalone. SCITT-aligned fields, not SCITT compliant. Canonical: <a href="https://blog.relayshield.net/2026-12-16-delegated-verification-receipts-live">blog.relayshield.net/2026-12-16-delegated-verification-receipts-live</a></li>
 <!-- CHANGELOG-DEC12-2026-12-12 -->
 <li>Agent Commerce section, 2026-12-12: relayshield.net now has an Agent Commerce section, Verifiable Delegation before Online Order Checkout, with announcement, demo, and pilot review links.</li>
 <li>Delegated verification demo, 2026-12-11: verifiable delegation before checkout announcement and demo video published, with version-bound one-time approval, PSP credential isolation, and explicit identity caveat patterns.</li>

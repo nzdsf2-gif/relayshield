@@ -619,10 +619,7 @@ const HTML = `<!DOCTYPE html>
       <a href="mailto:support@relayshield.net">support@relayshield.net</a>
       <!-- FOOTER-CHANGELOG-LINK-2026-11-18 -->
       <a href="/changelog">Changelog</a>
-      <a href="/etsy">Etsy app</a>
     </div>
-    <!-- RS-ETSY-DISCLAIMER-2026-12-08 -->
-    <p style="flex-basis:100%;margin:12px 0 0;">The term 'Etsy' is a trademark of Etsy, Inc. This Application uses Etsy's API, but is not endorsed or certified by Etsy.</p>
   </div>
 </footer>
 
@@ -1887,6 +1884,8 @@ const CHANGELOG_HTML = `<!DOCTYPE html>
 <li>Serverdex listing badge in the site footer, 2026-11-28: the RelayShield Firewall badge now sits in the relayshield.net footer after the PromptFrenzy badge, linking to the Serverdex listing. Re-added after the live footer lost it.</li>
 <!-- CHANGELOG-DEC5-8-2026-12-08 -->
 <li>Firewall demo video, 2026-12-07: the fake MCP servers blog post now links the 75-second demo showing a lookalike server flagged and quarantined before its first tool call.</li>
+<!-- CHANGELOG-DEC17-2026-12-17 -->
+<li>PII redaction and SSRF egress, 2026-12-17: hosted MCP Proxy Firewall AMI updated with opt-in argument and result PII redaction, fail-closed SSRF egress, metadata endpoints never allowlistable. Qualification suite 103 tests passed.</li>
 <!-- CHANGELOG-DEC16-2026-12-16 -->
 <li>Delegated Verification receipts live, 2026-12-16: <code>POST /v1/delegation/receipt</code> issues a signed, hash-only receipt binding merchant, ceiling, item class, expiry, and tool identity/version/manifest hash, with sequence and hash-chain fields. Included in the Firewall + Verifiers bundle, $0.10 pay-as-you-go standalone. SCITT-aligned fields, not SCITT compliant. Canonical: <a href="https://blog.relayshield.net/2026-12-16-delegated-verification-receipts-live">blog.relayshield.net/2026-12-16-delegated-verification-receipts-live</a></li>
 <!-- CHANGELOG-DEC12-2026-12-12 -->

@@ -2948,7 +2948,7 @@ function copySnippet(id, btn) {
   }
 }
 </script>
-</body>
+<p>Free CLI and GitHub Action: <a href="https://github.com/relayshield/relayshield-firewall">github.com/relayshield/relayshield-firewall</a></p></body>
 </html>"""
 
 

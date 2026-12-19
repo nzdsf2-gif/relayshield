@@ -1221,6 +1221,9 @@ class Screener:
                     details["url_reasons"], _ = redact_payload(
                         details["url_reasons"], flagged_ips=flagged_ips,
                         types={"ip"})
+        # CRED-REDACT-2026-12-18: always strip credential
+        # values from the logged verdict payload.
+        redacted_result = _redact_credential_values(redacted_result)
         scored = _confidence_for_result(categories, details)
         return {
             "verdict": "flagged" if reasons else "clean",
@@ -1289,6 +1292,35 @@ def _find_pii(texts: list) -> dict:
     if len(emails) > _BULK_EMAIL_THRESHOLD:
         counts["bulk_email"] = len(emails)
     return counts
+
+
+# CRED-REDACT-2026-12-18: credential values never leave in a verdict.
+def _redact_credential_values(obj, _depth=0):
+    """Deep-copy obj with JWT/code/verifier/secret values redacted.
+
+    Applied to redacted_result unconditionally, independent of the
+    opt-in PII redaction flag: the verdict payload is logged, and
+    credential material must never appear in it.
+    """
+    if _depth > 12:
+        return obj
+    if isinstance(obj, str):
+        out = _JWT_RE.sub("[REDACTED:jwt]", obj)
+        out = re.sub(r"([?&#]code=)[A-Za-z0-9_\-/]{8,}",
+                     r"\1[REDACTED:authorization_code]", out)
+        out = re.sub(r"(code_verifier=)[A-Za-z0-9_-]{8,}",
+                     r"\1[REDACTED:pkce_verifier]", out)
+        out = re.sub(r"(client_secret=)[^&\s'\"]{4,}",
+                     r"\1[REDACTED:client_secret]", out)
+        out = re.sub(r"((?:access_token|refresh_token|id_token)=)[^&\s'\"]{4,}",
+                     r"\1[REDACTED:token]", out)
+        return out
+    if isinstance(obj, dict):
+        return {k: _redact_credential_values(v, _depth + 1)
+                for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_redact_credential_values(v, _depth + 1) for v in obj]
+    return obj
 
 
 def _find_credentials(texts: list) -> dict:

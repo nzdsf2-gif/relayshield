@@ -12,6 +12,67 @@ Notifications (no id) are forwarded fire-and-forget.
 import json
 import logging
 import os
+
+# OAUTH-WIRING-2026-12-18 bearer wiring + protected-resource route
+try:
+    from .oauth_jwt import validate_jwt, fetch_jwks, protected_resource_metadata, is_jwt
+except Exception:
+    validate_jwt = None
+    def is_jwt(token):
+        return False
+    def protected_resource_metadata(resource):
+        return {"resource": resource,
+                "authorization_servers": ["https://api.relayshield.net"],
+                "scopes_supported": ["relayshield:firewall"],
+                "bearer_methods_supported": ["header"]}
+
+def _oauth_resource(host):
+    return (os.environ.get("MCP_PROXY_OAUTH_AUDIENCE", "").strip()
+            or os.environ.get("OAUTH_AUDIENCE", "").strip()
+            or ("https://" + host + "/mcp" if host else ""))
+
+def _oauth_bearer_ok(auth, host=""):
+    """True only for a valid OAuth JWT with relayshield:firewall scope.
+
+    Non-JWT values return False so the existing proxy-token check
+    runs unchanged. Invalid JWTs also return False and then fail
+    the proxy-token check: fail closed either way. Token values
+    are never logged.
+    """
+    if os.environ.get("MCP_PROXY_OAUTH_ENABLED", "1").strip() == "0":
+        return False
+    if validate_jwt is None or not auth:
+        return False
+    parts = auth.split(None, 1)
+    if len(parts) != 2 or parts[0].lower() != "bearer":
+        return False
+    token = parts[1].strip()
+    if not is_jwt(token):
+        return False
+    tenant_id = (os.environ.get("MCP_PROXY_TENANT_ID", "").strip()
+                 or os.environ.get("TENANT_ID", "").strip() or None)
+    try:
+        validate_jwt(token, fetch_jwks(), _oauth_resource(host) or None,
+                     tenant_id)
+        return True
+    except Exception:
+        return False
+
+
+# OAUTH-FW-2026-12-18 protected-resource + JWT alongside proxy token
+try:
+    from .oauth_jwt import validate_jwt, fetch_jwks, protected_resource_metadata, is_jwt
+except Exception:
+    validate_jwt = None
+def _oauth_check(token, audience, tenant_id):
+    if validate_jwt is None or not is_jwt(token):
+        return False
+    try:
+        validate_jwt(token, fetch_jwks(), audience, tenant_id)
+        return True
+    except Exception:
+        return False
+
 import time
 import urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -308,6 +369,12 @@ class ProxyHandler(BaseHTTPRequestHandler):
             self.end_headers()
 
     def do_GET(self):
+        # OAUTH-WIRING-2026-12-18 protected-resource metadata
+        if self.path.split("?")[0] == "/.well-known/oauth-protected-resource":
+            _host = self.headers.get("Host", "")
+            self._send_json(protected_resource_metadata(_oauth_resource(_host)))
+            return
+
         cfg: ProxyConfig = self.server.cfg
         # GET-MCP-DISCOVERY-2026-11-20: MCP clients (e.g. Lindy) GET the
         # server URL to discover/verify it before POSTing JSON-RPC.
@@ -1517,6 +1584,10 @@ class ProxyHandler(BaseHTTPRequestHandler):
         provided = (self.headers.get("X-Operator-Token") or "").strip()
         if not provided:
             auth = (self.headers.get("Authorization") or "").strip()
+            # OAUTH-WIRING-2026-12-18: valid OAuth JWT accepted
+            # alongside the existing proxy token check below.
+            if _oauth_bearer_ok(auth, self.headers.get("Host", "")):
+                return True
             if auth.lower().startswith("bearer "):
                 provided = auth[7:].strip()
         if not provided:

@@ -23,7 +23,7 @@ The supply chain starts where our last post ended: infostealer malware siphoning
 
 ## We watch the fence
 
-This is the part most coverage misses. The theft is the supply; the market is the business. RelayShield monitors 136 Telegram marketplaces, and our corpus (785K indicators, 10M+ citations) tracks tokens and keys across 14 open-source and closed-source model families: Claude, OpenAI, xAI, DeepSeek, Kimi, Alibaba Qwen, and the open models behind Hugging Face, as they surface for trade.
+This is the part most coverage misses. The theft is the supply; the market is the business. As of Dec 21, 2026, RelayShield monitors 179 active Telegram marketplaces, and our corpus (REPLACE_WITH_MEASURED_FLOOR unique indicators, 15.7M indicator sightings) tracks tokens and keys across 14 open-source and closed-source model families: Claude, OpenAI, xAI, DeepSeek, Kimi, Alibaba Qwen, and the open models behind Hugging Face, as they surface for trade.
 
 A stolen model key works exactly like a stolen credit card: whoever holds it spends someone else's inference budget and compute capacity. The victim gets the bill; the buyer gets frontier capability at a steep discount. The Mixer model makes the arbitrage industrial: one stolen account feeds dozens of paying subscribers, and the victim only notices when the statement arrives.
 

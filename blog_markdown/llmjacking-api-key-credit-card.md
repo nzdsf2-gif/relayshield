@@ -1,7 +1,7 @@
 ---
 title: "Your API Key Is Someone Else's Credit Card: Inside the LLMjacking Economy"
 slug: llmjacking-api-key-credit-card
-date: 2026-11-08
+date: 2026-12-21
 tags: [llmjacking, api-keys, threat-intel, llm-mixers]
 canonical: https://blog.relayshield.net/
 ---
@@ -9,7 +9,7 @@ canonical: https://blog.relayshield.net/
 # Your API Key Is Someone Else's Credit Card: Inside the LLMjacking Economy
 
 
-**Updated Nov 8, 2026:** this post refreshes our Sept 28 piece with the Nov 2, 2026 Google Threat Intelligence Group and Mandiant report on LLM Mixers.
+**Updated Dec 21, 2026:** this post refreshes our Sept 28 piece with the Nov 2, 2026 Google Threat Intelligence Group and Mandiant report on LLM Mixers.
 
 On Nov 2, Google's Threat Intelligence Group (GTIG) and Mandiant reported that criminals are breaking into companies' cloud accounts, switching on AI model services, and reselling that access to paying customers. Single incidents generated more than $100,000 in fraudulent charges in a day, and some organizations were billed up to $1 million before access was cut. One actor made more than 500,000 requests through a victim's account in under eight hours.
 
@@ -23,7 +23,7 @@ The supply chain starts where our last post ended: infostealer malware siphoning
 
 ## We watch the fence
 
-This is the part most coverage misses. The theft is the supply; the market is the business. As of Dec 21, 2026, RelayShield monitors 179 active Telegram marketplaces, and our corpus (REPLACE_WITH_MEASURED_FLOOR unique indicators, 15.7M indicator sightings) tracks tokens and keys across 14 open-source and closed-source model families: Claude, OpenAI, xAI, DeepSeek, Kimi, Alibaba Qwen, and the open models behind Hugging Face, as they surface for trade.
+This is the part most coverage misses. The theft is the supply; the market is the business. As of Dec 21, 2026, RelayShield monitors 179 active Telegram marketplaces, and our corpus (1,007,204 unique indicators, 15.7M indicator sightings) tracks tokens and keys across 14 open-source and closed-source model families: Claude, OpenAI, xAI, DeepSeek, Kimi, Alibaba Qwen, and the open models behind Hugging Face, as they surface for trade.
 
 A stolen model key works exactly like a stolen credit card: whoever holds it spends someone else's inference budget and compute capacity. The victim gets the bill; the buyer gets frontier capability at a steep discount. The Mixer model makes the arbitrage industrial: one stolen account feeds dozens of paying subscribers, and the victim only notices when the statement arrives.
 

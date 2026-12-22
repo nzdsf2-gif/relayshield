@@ -403,6 +403,75 @@ def _levenshtein(a: str, b: str) -> int:
 # Request:  { "server_url": "https://..." } or { "package_name": "..." }
 # Response: { "verdict": "CRITICAL"|"HIGH"|"MEDIUM"|"LOW", "findings": [...] }
 
+# --- CISA KEV screening (Option A, Dec 22, 2026) ---
+# Supplied names/CVEs only. This does not scan dependency trees.
+_KEV_URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+_KEV_CACHE = {"fetched_at": 0.0, "version": None, "vulns": []}
+
+def _kev_catalog():
+    now = time.time()
+    if _KEV_CACHE["vulns"] and now - _KEV_CACHE["fetched_at"] < 86400:
+        return _KEV_CACHE
+    req = urllib.request.Request(_KEV_URL, method="GET")
+    req.add_header("Accept", "application/json")
+    req.add_header("User-Agent", "RelayShield-KEV-Screen/1.0")
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        data = json.loads(resp.read())
+    _KEV_CACHE["fetched_at"] = now
+    _KEV_CACHE["version"] = data.get("catalogVersion")
+    _KEV_CACHE["vulns"] = data.get("vulnerabilities") or []
+    return _KEV_CACHE
+
+def _kev_norm(s):
+    return "".join(ch for ch in str(s).lower() if ch.isalnum())
+
+def _kev_screen(names, cves):
+    """Returns dict: checked, catalog_version, verdict, matches."""
+    names = [n for n in names if n][:50]
+    cves = [str(c).strip().upper() for c in cves if str(c).strip()][:50]
+    if not names and not cves:
+        return {"checked": False, "reason": "no supplied names or CVEs",
+                "verdict": "UNKNOWN", "matches": []}
+    try:
+        catalog = _kev_catalog()
+    except Exception as exc:
+        logger.warning("KEV catalog fetch failed: %s", exc)
+        return {"checked": False, "reason": "catalog unavailable",
+                "verdict": "UNKNOWN", "matches": []}
+    norm_names = {_kev_norm(n): n for n in names}
+    matches = []
+    for v in catalog["vulns"]:
+        cve = str(v.get("cveID") or "").upper()
+        if cve and cve in cves:
+            matches.append({"match": "cve", "cve": cve,
+                            "vendor": v.get("vendorProject"),
+                            "product": v.get("product"),
+                            "date_added": v.get("dateAdded")})
+            continue
+        for field in ("product", "vendorProject"):
+            norm_field = _kev_norm(v.get(field) or "")
+            if norm_field and norm_field in norm_names:
+                matches.append({"match": "product",
+                                "supplied_name": norm_names[norm_field],
+                                "cve": cve,
+                                "vendor": v.get("vendorProject"),
+                                "product": v.get("product"),
+                                "date_added": v.get("dateAdded")})
+                break
+        if len(matches) >= 20:
+            break
+    if any(m["match"] == "cve" for m in matches):
+        verdict = "FLAGGED"
+    elif matches:
+        verdict = "REVIEW"
+    else:
+        verdict = "UNKNOWN"
+    return {"checked": True, "catalog_version": catalog["version"],
+            "verdict": verdict, "matches": matches,
+            "note": "Supplied names/CVEs only, no dependency-tree scan. "
+                    "Product match is REVIEW because KEV has no version field. "
+                    "No match is UNKNOWN, not safe."}
+
 def handle_mcp_registry_risk(params: dict) -> dict:
     server_url   = (params.get("server_url") or "").strip()
     package_name = (params.get("package_name") or "").strip()
@@ -477,6 +546,32 @@ def handle_mcp_registry_risk(params: dict) -> dict:
                       "which has no dedicated MCP package coverage yet",
         })
 
+    # 4. CISA KEV screen of supplied names/CVEs (Option A).
+    _deps = params.get("dependencies") or params.get("dependency_names") or []
+    _kev_names = [package_name] if package_name else []
+    _kev_cves = list(params.get("cves") or [])
+    if isinstance(_deps, list):
+        for _d in _deps[:50]:
+            if isinstance(_d, dict):
+                if _d.get("name"):
+                    _kev_names.append(str(_d["name"]))
+                if _d.get("cve"):
+                    _kev_cves.append(str(_d["cve"]))
+            elif _d:
+                _kev_names.append(str(_d))
+    kev = _kev_screen(_kev_names, _kev_cves)
+    for _m in kev["matches"]:
+        if _m["match"] == "cve":
+            findings.append({
+                "type": "kev_known_exploited_cve", "severity": "CRITICAL",
+                "detail": f"{_m['cve']} is in the CISA Known Exploited Vulnerabilities catalog ({_m.get('vendor')} {_m.get('product')}, added {_m.get('date_added')})",
+            })
+        else:
+            findings.append({
+                "type": "kev_product_match", "severity": "MEDIUM",
+                "detail": f"Supplied name {_m.get('supplied_name')} matches CISA KEV product {_m.get('vendor')} {_m.get('product')} ({_m['cve']}); KEV has no version field, so this is REVIEW, not proof the supplied version is vulnerable",
+            })
+
     severity_order = {"CRITICAL": 4, "HIGH": 3, "MEDIUM": 2, "LOW": 1}
     verdict = max((f["severity"] for f in findings), key=lambda s: severity_order.get(s, 0), default="LOW")
 
@@ -493,6 +588,7 @@ def handle_mcp_registry_risk(params: dict) -> dict:
         # endpoint checks the NAME and the DOMAIN; it never reads the
         # INSTRUCTIONS the server gives an agent.
         "instructions_checked": False,
+        "kev": kev,
         "see_also": "/v1/metered/agent-bait-scan",
         "note": (
             "No red flags found — this is not proof of safety. MCP registry security tooling "

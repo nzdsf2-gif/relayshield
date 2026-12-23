@@ -10513,7 +10513,7 @@ def handle_identity_risk_score(params: dict) -> dict:
             if total_score >= 75 else
             "HIGH: Significant identity exposure. Prioritize credential rotation, MFA enforcement, and threat actor attribution review."
             if total_score >= 50 else
-            "MEDIUM: Elevated risk signals across multiple surfaces. Review breach history, enforce MFA, and monitor for escalation."
+            "MEDIUM: Elevated risk signals found. Review the findings above, enforce MFA where identity signals are present, and monitor for escalation."
             if total_score >= 25 else
             "LOW: Limited identity risk signals at this time. Continue standard monitoring cadence."
         ),

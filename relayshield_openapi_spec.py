@@ -1315,7 +1315,7 @@ ENDPOINTS = [
                 "max_score": 100,
                 "risk_factors": ["Breach exposure: 3 known breach event(s), 2,410,000 accounts affected"],
                 "summary": "Domain acme.com scores 48/100 (D, HIGH) across 4 of 6 monitored identity signal dimensions.",
-                "recommendation": "MEDIUM: Elevated risk signals across multiple surfaces. Review breach history, enforce MFA, and monitor for escalation.",
+                "recommendation": "MEDIUM: Elevated risk signals found. Review the findings above, enforce MFA where identity signals are present, and monitor for escalation.",
             },
         },
         "errors": {"400": "`domain` is missing or contains no '.'."},

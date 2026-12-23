@@ -326,3 +326,11 @@ The founder completed phase 1 steps 1 to 8 in the previous SEC 2 session and the
 * **Mistakes, mine:** an unguarded `cd "$(dirname ...)"` fell through to the main repo when a search printed nothing, and `npm pkg set` rewrote this repo's `package.json` (reverted); I also said "stop if empty" and the founder had already pushed, so the classifier gap was found after discovery went live (nothing unreviewed went live; new hits simply wait).
 * **Not claimed:** nothing about Glama is verified (unreachable from this container); AWS price figures are remembered list prices; no star count promised.
 
+
+## 2026-12-03 scheduled run: intel keyword check. DISCOVERY HAS BEEN SKIPPING ON THE LOCK SINCE AT LEAST 2026-09-07.
+
+Every `intel_channel_discovery.yml` run from 2026-09-07 to 2026-12-02 (14) returned `skipped: lock_held` and went green.
+So no sweep keyword can be judged yet. Root cause not determined (monitor holding the shared `singleton` lock, or a stuck
+row); `tools/keyword_yield.py --lock` decides it. The workflow now goes red on a skip. `tools/keyword_yield.py` ported
+from PR 59 (no merge base with main) with sweep 004. Detail: `intel_channel_recommendations.md`, "Keyword check 2026-12".
+**Do not retire keywords until discovery has actually run for two months.**

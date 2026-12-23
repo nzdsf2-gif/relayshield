@@ -45,6 +45,16 @@ jobs:
           echo "=== Response ==="
           echo "$RESPONSE"
 
+          # Added 2026-12-03. Every run from 2026-09-07 to 2026-12-02 returned
+          # {"skipped": "lock_held"} and this job still went green, so thirteen
+          # weeks of discovery never happened and nothing said so. A skipped run
+          # is a failed run for the purpose of this job: go red and say why.
+          SKIPPED=$(echo "$RESPONSE" | python3 -c "import sys,json; print(json.load(sys.stdin).get('skipped', ''))")
+          if [ -n "$SKIPPED" ]; then
+            echo "::error::Discovery did not run: skipped=$SKIPPED. Diagnose with: AWS_PROFILE=relayshield python3 tools/keyword_yield.py --lock"
+            exit 1
+          fi
+
           NEWLY_ADDED=$(echo "$RESPONSE" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('newly_added', 0))")
           RE_VERIFIED=$(echo "$RESPONSE" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('re_verified', 0))")
           echo "newly_added=$NEWLY_ADDED" >> $GITHUB_OUTPUT

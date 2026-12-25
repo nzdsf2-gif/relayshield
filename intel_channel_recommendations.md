@@ -7,7 +7,7 @@
 > The sweep 001, 001b and 002 keywords were also missing from `main` and were ported in the same pull request.
 > The category-drift test and `INTEL_CATEGORIES`, mentioned in Sweep 002, exist only on that branch and are NOT on
 > main; the category list on main is `VALID_CATEGORIES` in `relayshield_intel_classifier.py`. Sweep 003 is at the
-> end of this file. The next sweep is **004**. (Sweep 004 was added 2026-12-01; the next is **005**.) Earlier sweeps below are unchanged.
+> end of this file. The next sweep is **004**. (Sweep 004 was added 2026-12-01; the next is **005**.) (Sweep 005 was added 2026-12-15; the next is **006**.) Earlier sweeps below are unchanged.
 
 **Sweep 001 · 2026-08-21**
 
@@ -402,3 +402,97 @@ Merging this sweep does not deploy it: `relayshield_intel_discovery.py` is not i
 | 002 | 2026-08-21 | 13 | not measured | *pending* |
 | 003 | 2026-08-30 | 16 | not measured | *pending* |
 | 004 | 2026-12-01 | 11 | not measured | *pending; not deployed* |
+
+---
+
+# Sweep 005 — 2026-12-15 (scheduled run)
+
+**Headline: sweep 004's keywords are LIVE, deployed 2026-12-02, so this is the first sweep whose predecessor can be
+measured; and merging this one deploys it.** This sweep adds 9 brand-name keywords, 6 of them in `ransomware`, now the
+thinnest category in `VALID_CATEGORIES` after `general`. Nothing here was verified against Telegram or AWS; this session
+has neither.
+
+## Coverage before the sweep
+
+Counted from `main` at the branch point of this sweep. `SEARCH_KEYWORDS` per category (123 total): infostealer 17,
+android_banking 17, credential_dump 16, phaas 15, crypto 13, sim_swap 12, ransomware 11, hacktivist 9, card_shop 8,
+general 5. Seeded `MONITORED_CHANNELS` (33, unchanged): general 15, infostealer 7, credential_dump 4, crypto 4,
+ransomware 3; **phaas and sim_swap still zero**. Sweep 004 lifted crypto and sim_swap, which left ransomware the thinnest
+valid category, and its 11 keywords are mostly the 2024-25 cohort (LockBit, ALPHV, RansomHub, Play, Cl0p).
+
+## A. Shipped as keywords (9)
+
+| Keyword | Category | Source | Why |
+|---|---|---|---|
+| `cybervolk` | ransomware | [SentinelOne](https://www.sentinelone.com/blog/cybervolk-returns-flawed-volklocker-brings-new-features-with-growing-pains), [The Register](https://www.theregister.com/2025/12/11/cybervolk_ransomware_is_back/) | All sales, support and victim negotiation run through Telegram; dormant in 2025 because of Telegram enforcement, then returned |
+| `volklocker` | ransomware | Same, plus [The Hacker News](https://thehackernews.com/2025/12/volklocker-ransomware-exposed-by-hard.html) | CyberVolk's 2025 RaaS product name ("CyberVolk 2.x"), with Telegram C2 built in |
+| `keygroup777` | ransomware | [EclecticIQ](https://blog.eclecticiq.com/decrypting-key-group-ransomware-emerging-financially-motivated-cyber-crime-gang), [SonicWall](https://www.sonicwall.com/blog/key-group-russian-ransomware-gang-uses-extensive-multi-purpose-telegram-channel), [Securelist](https://securelist.com/key-group-ransomware-samples-and-telegram-schemes/114025/) | The group's self-chosen brand: ransom note, file extension and channel names all carry it. Bare "key group" rejected as generic |
+| `rascorp` | ransomware | [StealthMole, Mar 2026](https://stealthmole-intelligence-hub.blogspot.com/2026/03/inside-rascorp-group-tracing-ransomware.html) | "Ransomware Corporation Group", Telegram-first, part of the PERSEPHONE alliance. **Single vendor source**, weakest in this sweep |
+| `scattered lapsus` | ransomware | [Krebs, Feb 2026](https://krebsonsecurity.com/2026/02/please-dont-feed-the-scattered-lapsus-shiny-hunters/), [Unit 42](https://unit42.paloaltonetworks.com/scattered-lapsus-hunters-updates/) | Extortion conducted in Telegram channels recreated 16+ times since Aug 2025. Data extortion rather than encryption; `ransomware` is the nearest valid category |
+| `shinyhunters` | ransomware | Same | The constituent brand the channels most often carry in their names |
+| `eviltokens` | phaas | [Proofpoint](https://www.proofpoint.com/us/blog/threat-insight/device-code-phishing-evolution-identity-takeover), [Mimecast](https://www.mimecast.com/threat-intelligence-hub/oauth-device-code-phishing-campaigns/), [Netcraft](https://www.netcraft.com/blog/eviltokens-and-oauth-abuse) | Microsoft 365 device-code phishing kit, first advertised on Telegram Feb 2026 |
+| `kali365` | phaas | [FBI IC3 PSA 2026-05-21](https://www.ic3.gov/psa/2026/psa260521), [Push Security](https://pushsecurity.com/threat-intelligence/kali365) | Device-code PhaaS "distributed mainly through Telegram" per the FBI |
+| `smsbypassbot` | sim_swap | [Recorded Future](https://www.recordedfuture.com/de/research/bots-stealing-one-time-passwords-simplify-fraud-schemes) | OTP bot advertised on a fraud Telegram channel and tested by Recorded Future. Older source; retire if yield is zero |
+
+**Deliberately not added:** `exfilsquad` (new 2026 extortion brand, but every source places it on Tor, torrents and Tox,
+none on Telegram; [SOCRadar](https://socradar.io/blog/dark-web-profile-exfilsquad/), [Security Affairs](https://securityaffairs.com/197025/cyber-crime/exfilsquad-targets-new-victims-shares-data-via-torrents.html));
+`forg365` (one Hacker News headline, no Telegram link confirmed); `kratos` and `phoenix` PhaaS kits
+([KnowBe4](https://blog.knowbe4.com/kratos-phishing-as-a-service-kit), [Group-IB](https://www.group-ib.com/blog/phoenix-phaas-kit-smishing/)), both sold
+via Telegram but single common words that would match unrelated channels; `outsider` kit (same problem); `persephone`
+(collides with an unrelated 2020 ransomware strain of that name); bare `key group`.
+
+## B. Named leads, verification required
+
+| Lead | Category | Basis | Confidence |
+|---|---|---|---|
+| **Key Group, `@keygroup777Tg`** | ransomware | Handle published by EclecticIQ as the negotiation channel; SonicWall also names `keygroup777Rezerv1` and `@SpyWareSpyNet` | Low to medium. Published 2023-25, not verified live, and the `Rezerv` name is itself evidence of rotation |
+| **CyberVolk bot, `CyberVolk_Kbot`** | ransomware | Named by SentinelOne as the main sales/negotiation bot | Medium. A **bot**, not a channel: the monitor reads channels, so this is a lead for a human, not a seed row |
+| **Kratos**, **Phoenix**, **Outsider (ChenLun)** | phaas | KnowBe4, Group-IB (sources in A) | Brand confirmed, handles unverified, names too generic to search |
+| **The PERSEPHONE alliance (RasCorp, VFVCT, ClayRat)** | ransomware | [StealthMole](https://stealthmole-intelligence-hub.blogspot.com/2026/03/the-persephone-ecosystem-uncovering.html) | Low; one vendor. StealthMole names a RasCorp admin account; deliberately not copied here |
+
+## C. Structural findings
+
+**1. Sweep 004 is live, and has been since 2026-12-02.** The 2026-12-01 section said "not deployed", which was true that
+day. Commit `8a8a7a6` mapped `relayshield_intel_discovery.py` into `deploy_lambdas.yml`'s `LAMBDA_MAP` (and into
+`lambda_drift_check.yml`) and touched the handler, so deploy run `46783027904` shipped `relayshield-intel-discovery` from a
+`main` that already carried sweep 004, and its import probe passed. **Consequence: every keyword sweep merged from now on
+deploys on merge**, subject to the `Tests` gate. The routine's standing instruction to say "merging does NOT deploy" is
+out of date and this sweep does not repeat it.
+
+**2. The device-code phishing wave is the 2026 PhaaS story, and it was sold on Telegram.** EvilTokens (Feb), Kali365 (Mar
+to Apr, FBI PSA in May), plus copycats. Tycoon 2FA (sweep 003) was disrupted in March 2026 (Microsoft, Europol, Cloudflare;
+330 domains), so a zero for `tycoon 2fa` in `keyword_yield.py` is more likely the takedown than a bad keyword.
+
+**3. Extortion crews run their whole business on Telegram and are banned constantly.** Scattered LAPSUS$ Hunters' channels
+were recreated 16+ times in about six months; CyberVolk went dormant for most of 2025 under Telegram enforcement and came
+back with a new product name. This is sweep 004's C.1 again, from the ransomware side: the handle dies, the brand returns,
+and keyword discovery is the instrument that follows it.
+
+**4. Not every new brand is on Telegram.** ExfilSquad, one of the Q3 2026 leak-site newcomers, uses Tor, torrents and Tox.
+The leak-site leaderboard is therefore not a keyword list: only brands with a published Telegram link belong here.
+
+**No new category is needed for this sweep.** `scattered lapsus` and `shinyhunters` are extortion rather than encryption;
+filed as `ransomware` because the classifier has no `extortion` category. If they produce channels, that is a reason to
+consider one in a separate, reviewed classifier change.
+
+## D. Closing the loop on sweep 004
+
+**Unverified, but now measurable.** Sweep 004's 11 keywords have been live since 2026-12-02, so the weekly discovery runs on
+2026-12-07 and 2026-12-14 (Mondays) should have used them. Whether any produced a channel needs `relayshield_intel_channels`
+in account 239677749008, which this session cannot reach. The founder measures it with `tools/keyword_yield.py`, which is
+still only on open pull request 59, not on `main`. This sweep ran pull request 59's `test_keyword_yield.py` against this
+branch's discovery file, with `"004"` and `"005"` added to `SWEEP_ORDER`: it passes, attributing 11 keywords to sweep 004
+and 9 to sweep 005, and leaves the zh/ko block as baseline. **When pull request 59 merges, add `"004", "005"` to
+`SWEEP_ORDER` and assert the counts 11 and 9 in the test.** Sweeps 001 to 003 have been live for longer (they were in the
+deployed package by 2026-12-02 at the latest) and remain unmeasured.
+
+## Scoreboard
+
+| Sweep | Date | Keywords | Channels produced | Result |
+|---|---|---|---|---|
+| 001 | 2026-08-21 | 7 (+3 card shop) | not measured | *pending, needs a founder query* |
+| 001b | 2026-08-22 | 4 | not measured | *pending* |
+| 002 | 2026-08-21 | 13 | not measured | *pending* |
+| 003 | 2026-08-30 | 16 | not measured | *pending* |
+| 004 | 2026-12-01 | 11 | not measured | *pending; live since 2026-12-02* |
+| 005 | 2026-12-15 | 9 | not measured | *pending; deploys on merge* |

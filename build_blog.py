@@ -106,7 +106,7 @@ def from_exports():
             {
                 "slug": slug,
                 "title": title,
-                "date": meta.get("date") or datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+                "date": meta.get("date") or (slug[:10] if re.match(r"^\d{4}-\d{2}-\d{2}-", slug) else datetime.now(timezone.utc).strftime("%Y-%m-%d")),
                 "excerpt": _excerpt(body_html),
                 "html": body_html,
                 "source": "export",

@@ -260,7 +260,7 @@ function notFound() {
 }
 
 function rss() {
-  const items = POSTS.map(
+  const items = [...POSTS].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,20).map(
     (p) => `<item>
 <title><![CDATA[${p.title}]]></title>
 <link>${SITE}/${p.slug}</link>

@@ -513,6 +513,8 @@ class TestApprovedFamilies(unittest.TestCase):
         "madape", "blackapex", "jieyou", "themailer", "bluekit", "eviltokens",
         "haozi", "iron-man-system", "kali365", "knightoffice",
         "goodguys", "phantomvnc",
+        "demon-cookies",
+        "kylin",
     }
 
     def test_approved_names(self):

@@ -818,6 +818,8 @@ APPROVED_FAMILIES = frozenset({
     "knightoffice",
     "goodguys",
     "phantomvnc",
+    "demon-cookies",
+    "kylin",
 })
 
 

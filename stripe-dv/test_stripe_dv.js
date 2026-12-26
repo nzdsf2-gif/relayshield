@@ -1,0 +1,25 @@
+const assert = require('assert');
+const dv = require('./stripe_dv.js');
+const p = { amount_minor: 4900, currency: 'usd', counterparty: 'merchant.example', accepted_quantity: 2, unit: 'seats',
+  agent_id: 'agent-1', tool_name: 'checkout', tool_version: '1.2.3', manifest_hash: 'a'.repeat(64) };
+assert.strictEqual(dv.validateProposal(p), true);
+assert.throws(() => dv.validateProposal({ ...p, accepted_quantity: 0 }), /accepted_quantity/);
+assert.throws(() => dv.validateProposal({ ...p, manifest_hash: 'xyz' }), /manifest_hash/);
+const req = dv.buildReceiptRequest(p);
+assert.strictEqual(req.accepted_quantity, 2); assert.strictEqual(req.amount_minor, 4900);
+assert.strictEqual(dv.receiptIdFrom({ receipt_id: 'rcpt_1' }), 'rcpt_1');
+assert.throws(() => dv.receiptIdFrom({}), /do not confirm/);
+const md = dv.paymentIntentMetadata('rcpt_1', p);
+assert.strictEqual(md.rs_receipt_id, 'rcpt_1'); assert.strictEqual(md.rs_accepted_qty, '2');
+assert.strictEqual(dv.verifyFulfillment({ metadata: md, fulfilled_quantity: 2, amount_received_minor: 4900, currency: 'usd' }).decision, 'ALLOW');
+assert.strictEqual(dv.verifyFulfillment({ metadata: md, fulfilled_quantity: 3 }).decision, 'BLOCK', 'over-fulfillment blocked');
+assert.strictEqual(dv.verifyFulfillment({ metadata: md, fulfilled_quantity: 1 }).decision, 'REVIEW', 'partial steps up');
+assert.strictEqual(dv.verifyFulfillment({ metadata: {}, fulfilled_quantity: 2 }).decision, 'BLOCK', 'no receipt blocked');
+assert.strictEqual(dv.verifyFulfillment({ metadata: md, fulfilled_quantity: 2, amount_received_minor: 9900 }).decision, 'BLOCK', 'amount mismatch blocked');
+assert.strictEqual(dv.handleWebhook('{}', 'sig', null, 2).decision, 'BLOCK', 'no verifier fail closed');
+assert.strictEqual(dv.handleWebhook('{}', 'sig', () => { throw new Error('bad'); }, 2).decision, 'BLOCK', 'bad signature fail closed');
+const ok = dv.handleWebhook('{}', 'sig', () => ({ type: 'payment_intent.succeeded', data: { object: { metadata: md, amount_received: 4900, currency: 'usd' } } }), 2);
+assert.strictEqual(ok.decision, 'ALLOW');
+const exp = dv.disputeExport({ receipt_id: 'rcpt_1' }, p, [{ status: 'ALLOW' }], ok);
+assert.strictEqual(exp.buyer_approved.accepted_quantity, 2);
+console.log('STRIPE_DV_TESTS_OK');

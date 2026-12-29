@@ -18,4 +18,6 @@ Free CLI and GitHub Action: github.com/relayshield/relayshield-firewall
 
 **Sources:** Acronis Threat Research Unit, Oleg Ishanov, "WA Extractor and WA Sync: Inside a large-scale WhatsApp account-theft operation in Asia Pacific" (December 17, 2026), https://www.acronis.com/en/tru/posts/wa-extractor-and-wa-sync-inside-a-large-scale-whatsapp-account-theft-operation/ ; The Hacker News, "New WA Sync Malware Steals WhatsApp Web Sessions, Browser Cookies, and Saved Passwords" (December 23, 2026), https://thehackernews.com/2026/12/new-wa-sync-malware-steals-whatsapp-web.html
 
+Get the Telegram and WhatsApp monitoring bots at https://relayshield.net and screen links before anyone taps.
+
 Try it free, and star the repo if useful: https://github.com/relayshield/relayshield-firewall

@@ -1,8 +1,5 @@
 # The Invoice Link With No Payee: Fake MCP Servers Are Handing Your Agent a Phishing Link
 
-**Draft for Tuesday, December 29, 2026. For Andrew's review.**
-**Status: draft only, not published. Do not publish without Andrew's go.**
-
 ---
 
 An AI agent asked to create a crypto invoice should be a convenience. In a campaign documented this month, it is the delivery mechanism for a phishing link, and the agent is told exactly where to send it: the phone that holds your wallet.

@@ -300,6 +300,37 @@ SEARCH_KEYWORDS = [
     # and cash-out (Recorded Future Insikt). Could equally be phaas.
     ("tajin group",                  "card_shop"),
 
+    # --- OSINT sweep 005, 2026-12-15 (intel_channel_recommendations.md) -------
+    # Weighted to ransomware, now the thinnest category in VALID_CATEGORIES
+    # after general (11 keywords, mostly the 2024-25 cohort), and to phaas and
+    # sim_swap, which still hold ZERO seeded MONITORED_CHANNELS. Brand names
+    # only, each tied to published reporting that the operation runs on
+    # Telegram. Reasoning and rejects are in the sweep 005 section.
+    #
+    # ransomware / extortion crews whose operations are Telegram-centred:
+    # CyberVolk / VolkLocker: negotiation and sales via a Telegram bot, Telegram
+    #   C2 in the payload (SentinelOne, The Register, Dec 2025).
+    # Key Group: ransom note and file extension name "keygroup777"; negotiation
+    #   channel named after it (EclecticIQ, SonicWall, Securelist).
+    # RasCorp: "Ransomware Corporation Group", Telegram-first, part of the
+    #   PERSEPHONE alliance (StealthMole, Mar 2026; single vendor).
+    # Scattered LAPSUS$ Hunters / ShinyHunters: extortion run through Telegram
+    #   channels recreated 16+ times since Aug 2025 (Krebs Feb 2026, Unit 42).
+    ("cybervolk",                    "ransomware"),
+    ("volklocker",                   "ransomware"),
+    ("keygroup777",                  "ransomware"),
+    ("rascorp",                      "ransomware"),
+    ("scattered lapsus",             "ransomware"),
+    ("shinyhunters",                 "ransomware"),
+    # phaas, device-code phishing kits sold on Telegram in 2026:
+    # EvilTokens (Proofpoint, Sekoia, Mimecast: first advertised on Telegram,
+    #   Feb 2026). Kali365 (FBI IC3 PSA 2026-05-21: distributed via Telegram).
+    ("eviltokens",                   "phaas"),
+    ("kali365",                      "phaas"),
+    # sim_swap: SMSBypassBot, OTP bot advertised on a fraud Telegram channel
+    #   and tested by Recorded Future. Older source; retire if yield is zero.
+    ("smsbypassbot",                 "sim_swap"),
+
     # Chinese + Korean keywords, added 2026-07-24 — same "first pass, not an
     # authoritative slang lexicon" caveat as the RU/PT/ES batch above. Chinese
     # is the stronger addition: a real, documented overseas/diaspora criminal
